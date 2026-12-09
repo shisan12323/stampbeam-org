@@ -558,20 +558,20 @@ export function StampStudio({ initialConfig, presetSlug, presetTitle }: StampStu
           <div>
             <div className="sb-field-group">
               <label className="sb-label" htmlFor="sb-ai-prompt">
-                Describe Your Stamp in Plain Language
+                Describe your stamp
               </label>
               <textarea
                 id="sb-ai-prompt"
-                rows={4}
+                rows={3}
                 value={aiPrompt}
                 onChange={(e) => setAiPrompt(e.target.value)}
-                placeholder="e.g. Tokyo K.K. Yamada Trading square Kakuin in vermilion ink with vintage texture, or Berlin GmbH seal with USt-IdNr DE298441203..."
+                placeholder="e.g. Tokyo Yamada Trading square Kakuin in vermilion, or Berlin GmbH seal with USt-IdNr DE298441203"
                 style={{
                   width: "100%",
-                  fontSize: 16,
-                  padding: "10px 12px",
+                  fontSize: 15,
+                  padding: "11px 13px",
                   borderRadius: 10,
-                  border: "1px solid var(--sb-border, #d6cfc2)",
+                  border: "1px solid var(--sb-border-strong)",
                   background: "#fff",
                   color: "var(--sb-ink)",
                   fontFamily: "inherit",
@@ -581,17 +581,24 @@ export function StampStudio({ initialConfig, presetSlug, presetTitle }: StampStu
             </div>
 
             <div className="sb-field-group">
-              <span className="sb-label">1-Click Example Prompts</span>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                 {AI_STAMP_SAMPLES.map((s) => (
                   <button
                     key={s.label}
                     type="button"
-                    className="sb-pill-btn"
-                    style={{ fontSize: 12, minHeight: 36 }}
                     onClick={() => {
                       setAiPrompt(s.prompt);
                       void handleAiGenerateStamp(s.prompt);
+                    }}
+                    style={{
+                      padding: "6px 11px",
+                      borderRadius: 999,
+                      border: "1px solid #e5e7eb",
+                      background: "#f8f9fb",
+                      color: "#374151",
+                      fontSize: 12,
+                      fontWeight: 600,
+                      cursor: "pointer",
                     }}
                   >
                     {s.label}
@@ -600,43 +607,37 @@ export function StampStudio({ initialConfig, presetSlug, presetTitle }: StampStu
               </div>
             </div>
 
-            <div className="sb-field-group">
-              <label className="sb-label" htmlFor="sb-ref-photo">
-                Optional: Match Old Stamp Photo (Extracts Ink Color &amp; Aspect Ratio Locally)
-              </label>
-              <input
-                id="sb-ref-photo"
-                type="file"
-                accept="image/*"
-                onChange={handleRefPhotoUpload}
-                style={{ fontSize: 14, width: "100%" }}
-              />
-              {refHint && (
-                <div style={{ marginTop: 6, fontSize: 12, display: "flex", alignItems: "center", gap: 8 }}>
-                  <span style={{ width: 14, height: 14, borderRadius: 4, background: refHint.dominantHex, display: "inline-block", border: "1px solid #0002" }} />
-                  <span>{refHint.fileName} · ratio {refHint.aspectRatio} · ink {refHint.dominantHex}</span>
-                </div>
-              )}
-            </div>
+            <details style={{ marginBottom: 14 }}>
+              <summary style={{ fontSize: 12.5, fontWeight: 600, color: "var(--sb-ink-muted)", cursor: "pointer" }}>
+                Match an existing stamp photo (optional)
+              </summary>
+              <div style={{ marginTop: 8 }}>
+                <input
+                  id="sb-ref-photo"
+                  type="file"
+                  accept="image/*"
+                  onChange={handleRefPhotoUpload}
+                  style={{ fontSize: 13.5, width: "100%" }}
+                />
+                {refHint && (
+                  <div style={{ marginTop: 6, fontSize: 12, display: "flex", alignItems: "center", gap: 8 }}>
+                    <span style={{ width: 14, height: 14, borderRadius: 4, background: refHint.dominantHex, display: "inline-block", border: "1px solid #0002" }} />
+                    <span>{refHint.fileName} · {refHint.dominantHex}</span>
+                  </div>
+                )}
+              </div>
+            </details>
 
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 12 }}>
+            <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
               <button
                 type="button"
                 className="sb-btn sb-btn-primary"
-                style={{ flex: 1, minHeight: 46 }}
+                style={{ width: "100%", minHeight: 44 }}
                 disabled={busy !== null}
                 onClick={() => void handleAiGenerateStamp()}
               >
-                <Sparkles size={16} aria-hidden="true" />
-                <span>{busy === "ai" ? "Designing Stamp..." : "Generate Stamp with AI"}</span>
-              </button>
-              <button
-                type="button"
-                className="sb-btn sb-btn-secondary"
-                style={{ minHeight: 46 }}
-                onClick={() => setStudioTab("classic")}
-              >
-                Fine-Tune in Classic Mode →
+                <Sparkles size={15} aria-hidden="true" />
+                <span>{busy === "ai" ? "Designing..." : "Generate Stamp"}</span>
               </button>
             </div>
 

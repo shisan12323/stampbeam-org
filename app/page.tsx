@@ -56,26 +56,11 @@ export default function HomePage() {
 
       <section className="sb-hero">
         <div className="sb-container">
-          <div className="sb-badge">{dict.heroBadge}</div>
-          <h1 className="sb-h1">{dict.heroTitle}</h1>
-          <p className="sb-lead">{dict.heroSubtitle}</p>
-          <div className="sb-trust-strip" aria-label="Enterprise Specifications">
-            <div className="sb-trust-item">
-              <span className="sb-trust-k">Print Precision</span>
-              <span className="sb-trust-v">300 / 600 DPI PNG, SVG &amp; PDF</span>
-            </div>
-            <div className="sb-trust-item">
-              <span className="sb-trust-k">Jurisdictions</span>
-              <span className="sb-trust-v">JP Hanko · DE USt-IdNr · FR SIRET · US</span>
-            </div>
-            <div className="sb-trust-item">
-              <span className="sb-trust-k">Privacy Engine</span>
-              <span className="sb-trust-v">100% Client-Side Canvas &amp; Vector</span>
-            </div>
-            <div className="sb-trust-item">
-              <span className="sb-trust-k">Licensing</span>
-              <span className="sb-trust-v">Pay-Once Credits · Zero Subscription</span>
-            </div>
+          <div style={{ textAlign: "center", maxWidth: 680, margin: "0 auto 28px" }}>
+            <h1 className="sb-h1" style={{ margin: "0 auto 10px" }}>Online Company Stamp &amp; Hanko Maker</h1>
+            <p className="sb-lead" style={{ margin: "0 auto" }}>
+              Design 300/600 DPI transparent PNG, vector SVG, and print-ready PDF seals locally in your browser.
+            </p>
           </div>
           <StampStudio />
         </div>
@@ -95,12 +80,9 @@ export default function HomePage() {
                 className="sb-card sb-card-link"
               >
                 <span className="sb-tag">{preset.category}</span>
-                <h3 className="sb-h3" style={{ marginTop: 10 }}>
+                <h3 className="sb-h3" style={{ marginTop: 10, marginBottom: 0 }}>
                   {preset.coreKeyword}
                 </h3>
-                <p style={{ margin: 0, fontSize: 14, color: "var(--sb-ink-soft)" }}>
-                  {preset.heroLead.slice(0, 110)}...
-                </p>
               </Link>
             ))}
           </div>

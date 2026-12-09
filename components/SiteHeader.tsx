@@ -78,16 +78,65 @@ export function SiteHeader({ locale = "en" }: { locale?: Locale }) {
 
         <nav className="sb-nav" aria-label="Primary">
           <Link href="/#studio" className="sb-nav-link">
-            {dict.navStudio}
+            <span>{dict.navStudio}</span>
           </Link>
-          <Link href="/#templates" className="sb-nav-link">
-            {dict.navTemplates}
-          </Link>
+          <details style={{ position: "relative" }}>
+            <summary
+              className="sb-nav-link"
+              style={{ listStyle: "none", cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 4 }}
+            >
+              <span>Stamp Types ▾</span>
+            </summary>
+            <div
+              style={{
+                position: "absolute",
+                top: "100%",
+                left: 0,
+                marginTop: 8,
+                minWidth: 270,
+                background: "#fffdf9",
+                border: "1px solid #dfd6c7",
+                borderRadius: 12,
+                padding: 8,
+                boxShadow: "0 14px 36px rgba(27,26,24,0.14)",
+                zIndex: 60,
+                display: "grid",
+                gap: 2,
+              }}
+            >
+              {[
+                ["/stamps/japanese-hanko-maker", "Japanese Hanko Maker (丸印)"],
+                ["/stamps/japanese-kakuin-square-seal", "Japanese Kakuin Square Seal (角印)"],
+                ["/stamps/round-company-seal-generator", "Round Company Seal Generator"],
+                ["/stamps/german-firmenstempel-ust-idnr", "German Firmenstempel USt-IdNr"],
+                ["/stamps/french-tampon-entreprise-siret", "French Tampon Entreprise SIRET"],
+                ["/stamps/rectangular-date-stamp-online", "Rectangular Date Stamp Online"],
+                ["/stamps/us-llc-corporate-seal", "US LLC Corporate Seal"],
+                ["/stamps/transparent-png-stamp-maker", "Transparent PNG Stamp Maker"],
+              ].map(([href, label]) => (
+                <Link
+                  key={href}
+                  href={href}
+                  style={{
+                    display: "block",
+                    padding: "9px 10px",
+                    borderRadius: 8,
+                    fontSize: 13.5,
+                    fontWeight: 600,
+                    color: "#1b1a18",
+                    textDecoration: "none",
+                  }}
+                >
+                  <span>{label}</span>
+                </Link>
+              ))}
+            </div>
+          </details>
           <Link href="/pricing" className="sb-nav-link">
-            {dict.navPricing}
+            <span>{dict.navPricing}</span>
           </Link>
           <Link href="/library" className="sb-nav-link">
-            {dict.navLibrary}
+            <span>{dict.navLibrary}</span>
           </Link>
           <Link href="/about" className="sb-nav-link">
             About

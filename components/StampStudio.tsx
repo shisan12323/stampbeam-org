@@ -65,7 +65,113 @@ export function StampStudio({ initialConfig, presetSlug, presetTitle }: StampStu
   const [logoImg, setLogoImg] = useState<HTMLImageElement | null>(null);
   const [status, setStatus] = useState<{ text: string; isError?: boolean } | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const [studioTab, setStudioTab] = useState<"ai" | "classic">("ai");
+  const [aiPrompt, setAiPrompt] = useState("");
+  const [aiNotes, setAiNotes] = useState<string[]>([]);
+  const [aiSource, setAiSource] = useState<string | null>(null);
+  const [refHint, setRefHint] = useState<{ aspectRatio: number; dominantHex: string; fileName: string } | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  const AI_STAMP_SAMPLES = [
+    { label: "Tokyo Kakuin 角印", prompt: "Tokyo K.K. Yamada Trading (株式会社山田商事之印) square Kakuin stamp, traditional Mincho, vermilion ink with vintage distressed texture" },
+    { label: "Berlin GmbH Tax Seal", prompt: "Berlin Mustermann Tech GmbH corporate tax stamp with USt-IdNr DE298441203, royal cobalt blue, clean double border" },
+    { label: "Paris SARL SIRET", prompt: "Paris Atelier Lumière SARL tampon entreprise with SIRET 842 190 314 00027, archival black, rectangular corporate style" },
+    { label: "US Notary Round Seal", prompt: "State of California Notary Public round double-ring star seal for Elena Vance, navy blue, crisp serif" },
+  ];
+
+  const handleRefPhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const url = typeof reader.result === "string" ? reader.result : "";
+      if (!url) return;
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement("canvas");
+        c.width = 24;
+        c.height = 24;
+        const ctx = c.getContext("2d");
+        let dominantHex = "#c42b23";
+        if (ctx) {
+          ctx.drawImage(img, 0, 0, 24, 24);
+          const data = ctx.getImageData(0, 0, 24, 24).data;
+          let rSum = 0, gSum = 0, bSum = 0, n = 0;
+          for (let i = 0; i < data.length; i += 4) {
+            const r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
+            if (a > 120 && !(r > 235 && g > 235 && b > 235)) {
+              rSum += r; gSum += g; bSum += b; n += 1;
+            }
+          }
+          if (n > 0) {
+            const toHex = (v: number) => Math.round(v / n).toString(16).padStart(2, "0");
+            dominantHex = `#${toHex(rSum)}${toHex(gSum)}${toHex(bSum)}`;
+          }
+        }
+        const ratio = Number((img.width / Math.max(1, img.height)).toFixed(2));
+        setRefHint({ aspectRatio: ratio, dominantHex, fileName: file.name });
+        setStatus({ text: `Analyzed reference stamp (${file.name} · ratio ${ratio} · ink ${dominantHex}). Click Generate to recreate.` });
+      };
+      img.src = url;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleAiGenerateStamp = async (overridePrompt?: string) => {
+    const promptToSend = (overridePrompt ?? aiPrompt).trim();
+    if (!promptToSend && !refHint) {
+      setStatus({ text: "Describe the stamp you want or upload a reference stamp photo.", isError: true });
+      return;
+    }
+    setBusy("ai");
+    setStatus(null);
+    try {
+      const res = await fetch("/api/ai/stamp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt: promptToSend, imageHint: refHint || undefined }),
+      });
+      const data = (await res.json()) as {
+        shape?: StampShape;
+        topText?: string;
+        bottomText?: string;
+        centerText?: string;
+        subText?: string;
+        inkColor?: string;
+        borderStyle?: StampBorderStyle;
+        fontStyle?: StampFontStyle;
+        distress?: number;
+        hankoDirection?: "vertical" | "horizontal";
+        designNotes?: string[];
+        source?: string;
+        error?: string;
+      };
+      if (!res.ok || data.error) {
+        setStatus({ text: data.error || "Unable to generate stamp.", isError: true });
+        return;
+      }
+      setConfig((prev) => ({
+        ...prev,
+        shape: data.shape || prev.shape,
+        topText: data.topText ?? prev.topText,
+        bottomText: data.bottomText ?? prev.bottomText,
+        centerLine1: data.centerText ?? prev.centerLine1,
+        centerLine2: data.subText ?? prev.centerLine2,
+        inkColor: data.inkColor || prev.inkColor,
+        borderStyle: data.borderStyle || prev.borderStyle,
+        fontStyle: data.fontStyle || prev.fontStyle,
+        grunge: typeof data.distress === "number" ? data.distress : prev.grunge,
+        hankoDirection: data.hankoDirection || prev.hankoDirection,
+      }));
+      setAiNotes(Array.isArray(data.designNotes) ? data.designNotes : []);
+      setAiSource(data.source || "ai");
+      setStatus({ text: "AI applied your layout to the live canvas! Export now or switch to Classic Manual Mode to fine-tune." });
+    } catch {
+      setStatus({ text: "Network error while generating stamp.", isError: true });
+    } finally {
+      setBusy(null);
+    }
+  };
 
   useEffect(() => {
     if (!canvasRef.current) return;
@@ -384,8 +490,174 @@ export function StampStudio({ initialConfig, presetSlug, presetTitle }: StampStu
         )}
       </div>
 
-      {/* Right: Studio Controls */}
+      {/* Right: Studio Controls with AI Smart Mode + Classic Manual Mode Tabs */}
       <div className="sb-panel">
+        <div
+          role="tablist"
+          aria-label="Stamp Editor Mode"
+          style={{
+            display: "grid",
+            gridTemplateColumns: "1fr 1fr",
+            gap: 6,
+            padding: 4,
+            background: "rgba(27,26,24,0.06)",
+            borderRadius: 12,
+            marginBottom: 16,
+          }}
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={studioTab === "ai"}
+            onClick={() => setStudioTab("ai")}
+            style={{
+              minHeight: 44,
+              borderRadius: 9,
+              border: "none",
+              cursor: "pointer",
+              fontWeight: 700,
+              fontSize: 14,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 6,
+              background: studioTab === "ai" ? "#c42b23" : "transparent",
+              color: studioTab === "ai" ? "#fff" : "var(--sb-ink)",
+            }}
+          >
+            <Sparkles size={15} aria-hidden="true" />
+            <span>AI Smart Mode</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={studioTab === "classic"}
+            onClick={() => setStudioTab("classic")}
+            style={{
+              minHeight: 44,
+              borderRadius: 9,
+              border: "none",
+              cursor: "pointer",
+              fontWeight: 700,
+              fontSize: 14,
+              background: studioTab === "classic" ? "#1b1a18" : "transparent",
+              color: studioTab === "classic" ? "#fff" : "var(--sb-ink)",
+            }}
+          >
+            Classic Manual Mode
+          </button>
+        </div>
+
+        {studioTab === "ai" ? (
+          <div>
+            <div className="sb-field-group">
+              <label className="sb-label" htmlFor="sb-ai-prompt">
+                Describe Your Stamp in Plain Language
+              </label>
+              <textarea
+                id="sb-ai-prompt"
+                rows={4}
+                value={aiPrompt}
+                onChange={(e) => setAiPrompt(e.target.value)}
+                placeholder="e.g. Tokyo K.K. Yamada Trading square Kakuin in vermilion ink with vintage texture, or Berlin GmbH seal with USt-IdNr DE298441203..."
+                style={{
+                  width: "100%",
+                  fontSize: 16,
+                  padding: "10px 12px",
+                  borderRadius: 10,
+                  border: "1px solid var(--sb-border, #d6cfc2)",
+                  background: "#fff",
+                  color: "var(--sb-ink)",
+                  fontFamily: "inherit",
+                  resize: "vertical",
+                }}
+              />
+            </div>
+
+            <div className="sb-field-group">
+              <span className="sb-label">1-Click Example Prompts</span>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                {AI_STAMP_SAMPLES.map((s) => (
+                  <button
+                    key={s.label}
+                    type="button"
+                    className="sb-pill-btn"
+                    style={{ fontSize: 12, minHeight: 36 }}
+                    onClick={() => {
+                      setAiPrompt(s.prompt);
+                      void handleAiGenerateStamp(s.prompt);
+                    }}
+                  >
+                    {s.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="sb-field-group">
+              <label className="sb-label" htmlFor="sb-ref-photo">
+                Optional: Match Old Stamp Photo (Extracts Ink Color &amp; Aspect Ratio Locally)
+              </label>
+              <input
+                id="sb-ref-photo"
+                type="file"
+                accept="image/*"
+                onChange={handleRefPhotoUpload}
+                style={{ fontSize: 14, width: "100%" }}
+              />
+              {refHint && (
+                <div style={{ marginTop: 6, fontSize: 12, display: "flex", alignItems: "center", gap: 8 }}>
+                  <span style={{ width: 14, height: 14, borderRadius: 4, background: refHint.dominantHex, display: "inline-block", border: "1px solid #0002" }} />
+                  <span>{refHint.fileName} · ratio {refHint.aspectRatio} · ink {refHint.dominantHex}</span>
+                </div>
+              )}
+            </div>
+
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 12 }}>
+              <button
+                type="button"
+                className="sb-btn sb-btn-primary"
+                style={{ flex: 1, minHeight: 46 }}
+                disabled={busy !== null}
+                onClick={() => void handleAiGenerateStamp()}
+              >
+                <Sparkles size={16} aria-hidden="true" />
+                <span>{busy === "ai" ? "Designing Stamp..." : "Generate Stamp with AI"}</span>
+              </button>
+              <button
+                type="button"
+                className="sb-btn sb-btn-secondary"
+                style={{ minHeight: 46 }}
+                onClick={() => setStudioTab("classic")}
+              >
+                Fine-Tune in Classic Mode →
+              </button>
+            </div>
+
+            {aiNotes.length > 0 && (
+              <div
+                style={{
+                  marginTop: 14,
+                  padding: 12,
+                  borderRadius: 10,
+                  background: "rgba(196,43,35,0.06)",
+                  border: "1px solid rgba(196,43,35,0.18)",
+                  fontSize: 13,
+                }}
+              >
+                <div style={{ fontWeight: 700, marginBottom: 6 }}>
+                  AI Typography &amp; Print Notes {aiSource === "ai" ? "(Live AI)" : "(Instant Smart Engine)"}
+                </div>
+                <ul style={{ margin: 0, paddingLeft: 18 }}>
+                  {aiNotes.map((n, i) => (
+                    <li key={i} style={{ marginBottom: 4 }}>{n}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        ) : (
+        <>
         <div className="sb-field-group">
           <label className="sb-label">1. Stamp Shape</label>
           <div className="sb-shape-pills">
@@ -649,6 +921,8 @@ export function StampStudio({ initialConfig, presetSlug, presetTitle }: StampStu
             </div>
           </div>
         </div>
+        </>
+        )}
       </div>
     </div>
   );

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Coins, User } from "lucide-react";
+import { ChevronDown, Coins, User } from "lucide-react";
 import { getLocaleDict, SUPPORTED_LOCALES, type Locale } from "@/lib/i18n";
 
 interface AuthMeUser {
@@ -83,27 +83,12 @@ export function SiteHeader({ locale = "en" }: { locale?: Locale }) {
           <details style={{ position: "relative" }}>
             <summary
               className="sb-nav-link"
-              style={{ listStyle: "none", cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 4 }}
+              style={{ listStyle: "none" }}
             >
-              <span>Stamp Types ▾</span>
+              <span>Stamp Types</span>
+              <ChevronDown size={14} aria-hidden="true" />
             </summary>
-            <div
-              style={{
-                position: "absolute",
-                top: "100%",
-                left: 0,
-                marginTop: 8,
-                minWidth: 270,
-                background: "#fffdf9",
-                border: "1px solid #dfd6c7",
-                borderRadius: 12,
-                padding: 8,
-                boxShadow: "0 14px 36px rgba(27,26,24,0.14)",
-                zIndex: 60,
-                display: "grid",
-                gap: 2,
-              }}
-            >
+            <div className="sb-dropdown-panel">
               {[
                 ["/stamps/japanese-hanko-maker", "Japanese Hanko Maker (丸印)"],
                 ["/stamps/japanese-kakuin-square-seal", "Japanese Kakuin Square Seal (角印)"],
@@ -117,15 +102,7 @@ export function SiteHeader({ locale = "en" }: { locale?: Locale }) {
                 <Link
                   key={href}
                   href={href}
-                  style={{
-                    display: "block",
-                    padding: "9px 10px",
-                    borderRadius: 8,
-                    fontSize: 13.5,
-                    fontWeight: 600,
-                    color: "#1b1a18",
-                    textDecoration: "none",
-                  }}
+                  className="sb-dropdown-item"
                 >
                   <span>{label}</span>
                 </Link>
@@ -163,8 +140,8 @@ export function SiteHeader({ locale = "en" }: { locale?: Locale }) {
               <span>{user.credits}</span>
             </Link>
           ) : (
-            <Link href="/auth" className="sb-btn sb-btn-primary">
-              <User size={16} aria-hidden="true" />
+            <Link href="/auth" className="sb-btn sb-btn-dark" style={{ minHeight: 38, padding: "0 14px", fontSize: 13.5 }}>
+              <User size={15} aria-hidden="true" />
               <span>{dict.navSignIn}</span>
             </Link>
           )}

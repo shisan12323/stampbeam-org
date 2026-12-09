@@ -479,7 +479,7 @@ export function StampStudio({ initialConfig, presetSlug, presetTitle }: StampStu
             disabled={busy !== null}
           >
             <CloudUpload size={16} aria-hidden="true" />
-            <span>{busy === "save" ? "Saving to Library..." : "Save to Cloud Library (D1 + R2)"}</span>
+            <span>{busy === "save" ? "Saving to Library..." : "Save to Cloud Library"}</span>
           </button>
         </div>
 
@@ -498,11 +498,12 @@ export function StampStudio({ initialConfig, presetSlug, presetTitle }: StampStu
           style={{
             display: "grid",
             gridTemplateColumns: "1fr 1fr",
-            gap: 6,
+            gap: 4,
             padding: 4,
-            background: "rgba(27,26,24,0.06)",
-            borderRadius: 12,
-            marginBottom: 16,
+            background: "#f1f3f6",
+            border: "1px solid #e5e7eb",
+            borderRadius: 11,
+            marginBottom: 18,
           }}
         >
           <button
@@ -511,21 +512,23 @@ export function StampStudio({ initialConfig, presetSlug, presetTitle }: StampStu
             aria-selected={studioTab === "ai"}
             onClick={() => setStudioTab("ai")}
             style={{
-              minHeight: 44,
-              borderRadius: 9,
-              border: "none",
+              minHeight: 40,
+              borderRadius: 8,
+              border: studioTab === "ai" ? "1px solid rgba(11,13,18,0.08)" : "1px solid transparent",
               cursor: "pointer",
-              fontWeight: 700,
-              fontSize: 14,
+              fontWeight: 600,
+              fontSize: 13.5,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
               gap: 6,
-              background: studioTab === "ai" ? "#c42b23" : "transparent",
-              color: studioTab === "ai" ? "#fff" : "var(--sb-ink)",
+              background: studioTab === "ai" ? "#ffffff" : "transparent",
+              color: studioTab === "ai" ? "#0b0d12" : "#525866",
+              boxShadow: studioTab === "ai" ? "0 1px 3px rgba(11,13,18,0.08)" : "none",
+              transition: "all 0.15s ease",
             }}
           >
-            <Sparkles size={15} aria-hidden="true" />
+            <Sparkles size={15} aria-hidden="true" style={{ color: studioTab === "ai" ? "#b91c1c" : "currentColor" }} />
             <span>AI Smart Mode</span>
           </button>
           <button
@@ -534,14 +537,16 @@ export function StampStudio({ initialConfig, presetSlug, presetTitle }: StampStu
             aria-selected={studioTab === "classic"}
             onClick={() => setStudioTab("classic")}
             style={{
-              minHeight: 44,
-              borderRadius: 9,
-              border: "none",
+              minHeight: 40,
+              borderRadius: 8,
+              border: studioTab === "classic" ? "1px solid rgba(11,13,18,0.08)" : "1px solid transparent",
               cursor: "pointer",
-              fontWeight: 700,
-              fontSize: 14,
-              background: studioTab === "classic" ? "#1b1a18" : "transparent",
-              color: studioTab === "classic" ? "#fff" : "var(--sb-ink)",
+              fontWeight: 600,
+              fontSize: 13.5,
+              background: studioTab === "classic" ? "#ffffff" : "transparent",
+              color: studioTab === "classic" ? "#0b0d12" : "#525866",
+              boxShadow: studioTab === "classic" ? "0 1px 3px rgba(11,13,18,0.08)" : "none",
+              transition: "all 0.15s ease",
             }}
           >
             Classic Manual Mode

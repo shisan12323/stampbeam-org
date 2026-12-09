@@ -59,12 +59,31 @@ export default function HomePage() {
           <div className="sb-badge">{dict.heroBadge}</div>
           <h1 className="sb-h1">{dict.heroTitle}</h1>
           <p className="sb-lead">{dict.heroSubtitle}</p>
+          <div className="sb-trust-strip" aria-label="Enterprise Specifications">
+            <div className="sb-trust-item">
+              <span className="sb-trust-k">Print Precision</span>
+              <span className="sb-trust-v">300 / 600 DPI PNG, SVG &amp; PDF</span>
+            </div>
+            <div className="sb-trust-item">
+              <span className="sb-trust-k">Jurisdictions</span>
+              <span className="sb-trust-v">JP Hanko · DE USt-IdNr · FR SIRET · US</span>
+            </div>
+            <div className="sb-trust-item">
+              <span className="sb-trust-k">Privacy Engine</span>
+              <span className="sb-trust-v">100% Client-Side Canvas &amp; Vector</span>
+            </div>
+            <div className="sb-trust-item">
+              <span className="sb-trust-k">Licensing</span>
+              <span className="sb-trust-v">Pay-Once Credits · Zero Subscription</span>
+            </div>
+          </div>
           <StampStudio />
         </div>
       </section>
 
       <section id="templates" className="sb-section">
         <div className="sb-container">
+          <span className="sb-eyebrow-label">Jurisdiction Templates</span>
           <h2 className="sb-h2">{dict.sectionTemplatesTitle}</h2>
           <p className="sb-lead">{dict.sectionTemplatesSub}</p>
 
@@ -92,6 +111,7 @@ export default function HomePage() {
         <div className="sb-container">
           <div className="sb-grid-2" style={{ alignItems: "center", gap: 28 }}>
             <div>
+              <span className="sb-eyebrow-label">Enterprise Architecture</span>
               <h2 className="sb-h2">{dict.sectionFeaturesTitle}</h2>
               <div style={{ display: "grid", gap: 14, marginTop: 16 }}>
                 {dict.features.map((feat) => (
@@ -123,6 +143,7 @@ export default function HomePage() {
 
       <section className="sb-section">
         <div className="sb-container">
+          <span className="sb-eyebrow-label">Production Workflow</span>
           <h2 className="sb-h2">{dict.sectionHowTitle}</h2>
           <div className="sb-grid-3" style={{ marginTop: 18 }}>
             {dict.steps.map((step) => (
@@ -137,6 +158,7 @@ export default function HomePage() {
 
       <section className="sb-section sb-section-alt">
         <div className="sb-container">
+          <span className="sb-eyebrow-label">Compliance FAQ</span>
           <h2 className="sb-h2">{dict.sectionFaqTitle}</h2>
           <div className="sb-grid-2" style={{ marginTop: 16 }}>
             {dict.faqs.map((item) => (

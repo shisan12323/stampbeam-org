@@ -16,11 +16,16 @@ export interface CloudflareEnv {
   R2_BUCKET?: R2BucketLike;
   SESSION_SECRET?: string;
   ANYWAY_API_KEY?: string;
+  ANYWAY_MERCHANT_API_KEY?: string;
   ANYWAY_ORG_ID?: string;
   ANYWAY_MERCHANT_API_BASE_URL?: string;
+  ANYWAY_WEBHOOK_SIGNING_KEY_URL?: string;
   ANYWAY_PRODUCT_MAP?: string;
   ANYWAY_WEBHOOK_SECRET?: string;
   SITE_URL?: string;
+  SUPABASE_URL?: string;
+  SUPABASE_SERVICE_ROLE_KEY?: string;
+  SUPABASE_SCHEMA?: string;
 }
 
 export interface R2ObjectBodyLike {
@@ -47,9 +52,67 @@ export async function getCfEnv(): Promise<CloudflareEnv> {
   }
 }
 
+function createSupabaseD1Adapter(url: string, serviceRoleKey: string, schema: string): D1DatabaseLike {
+  const endpoint = `${url.replace(/\/+$/, "")}/rest/v1/rpc/d1_exec`;
+  const exec = async (sql: string, params: unknown[]) => {
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        apikey: serviceRoleKey,
+        Authorization: `Bearer ${serviceRoleKey}`,
+        "Content-Type": "application/json",
+        "Content-Profile": schema,
+        "Accept-Profile": schema,
+      },
+      body: JSON.stringify({
+        p_sql: sql,
+        p_params: params.map((v) => (v === undefined ? null : v)),
+      }),
+    });
+    if (!res.ok) {
+      const txt = await res.text().catch(() => "");
+      throw new Error(`Supabase SQL error (${res.status}): ${txt.slice(0, 220)}`);
+    }
+    return (await res.json()) as { rows?: Record<string, unknown>[]; changes?: number };
+  };
+
+  const makeStmt = (query: string, params: unknown[] = []): D1PreparedStatement => ({
+    bind(...values: unknown[]) {
+      return makeStmt(query, values);
+    },
+    async first<T = Record<string, unknown>>(colName?: string): Promise<T | null> {
+      const data = await exec(query, params);
+      const row = data.rows?.[0];
+      if (!row) return null;
+      if (colName) return (row[colName] as T) ?? null;
+      return row as T;
+    },
+    async all<T = Record<string, unknown>>(): Promise<{ results: T[]; success: boolean }> {
+      const data = await exec(query, params);
+      return { results: (data.rows ?? []) as T[], success: true };
+    },
+    async run(): Promise<{ success: boolean; meta?: Record<string, unknown> }> {
+      const data = await exec(query, params);
+      return { success: true, meta: { changes: Number(data.changes ?? 0) } };
+    },
+  });
+
+  return {
+    prepare(query: string) {
+      return makeStmt(query);
+    },
+  };
+}
+
 export async function getD1(): Promise<D1DatabaseLike | null> {
   const env = await getCfEnv();
-  return env.DB ?? null;
+  if (env.DB) return env.DB;
+  const supaUrl = env.SUPABASE_URL || process.env.SUPABASE_URL;
+  const supaKey = env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (supaUrl && supaKey) {
+    return createSupabaseD1Adapter(supaUrl, supaKey, env.SUPABASE_SCHEMA || process.env.SUPABASE_SCHEMA || "stampbeam");
+  }
+  return null;
 }
 
 // Local / unbound-D1 fallback store so API routes work gracefully without throwing.

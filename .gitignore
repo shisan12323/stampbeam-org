@@ -1,0 +1,9 @@
+node_modules/
+.next/
+.open-next/
+.wrangler/
+.env
+.env.*
+tsconfig.tsbuildinfo
+.DS_Store
+._*

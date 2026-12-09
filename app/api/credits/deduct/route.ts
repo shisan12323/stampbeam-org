@@ -1,12 +1,19 @@
 import { NextResponse } from "next/server";
-import { getSessionUser, syncFallbackSessionCredits } from "@/lib/auth";
+import {
+  createGuestUser,
+  getSessionUser,
+  setSessionCookie,
+  syncFallbackSessionCredits,
+} from "@/lib/auth";
 import { deductUserCredits } from "@/lib/credits";
 
 export async function POST(request: Request) {
   try {
-    const user = await getSessionUser();
+    let user = await getSessionUser();
     if (!user) {
-      return NextResponse.json({ error: "Sign in to use export credits." }, { status: 401 });
+      const created = await createGuestUser();
+      await setSessionCookie(created.token);
+      user = created.user;
     }
     const body = (await request.json()) as {
       amount?: number;
@@ -24,7 +31,11 @@ export async function POST(request: Request) {
       );
     }
     await syncFallbackSessionCredits(user, result.balance);
-    return NextResponse.json({ ok: true, credits: result.balance });
+    return NextResponse.json({
+      ok: true,
+      credits: result.balance,
+      user: { ...user, credits: result.balance },
+    });
   } catch {
     return NextResponse.json({ error: "Credit deduction failed." }, { status: 500 });
   }

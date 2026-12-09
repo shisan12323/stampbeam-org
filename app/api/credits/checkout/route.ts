@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getSessionUser } from "@/lib/auth";
+import { createGuestUser, getSessionUser, setSessionCookie } from "@/lib/auth";
 import { createOrderRecord, getPackById } from "@/lib/credits";
 import { getCfEnv } from "@/lib/d1";
 import { SITE_URL } from "@/lib/site";
@@ -11,9 +11,11 @@ interface AnywayProductEntry {
 
 export async function POST(request: Request) {
   try {
-    const user = await getSessionUser();
+    let user = await getSessionUser();
     if (!user) {
-      return NextResponse.json({ error: "Please sign in first." }, { status: 401 });
+      const created = await createGuestUser();
+      await setSessionCookie(created.token);
+      user = created.user;
     }
 
     const body = (await request.json()) as { packId?: string };

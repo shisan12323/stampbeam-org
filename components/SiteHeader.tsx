@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ChevronDown, Coins, User } from "lucide-react";
+import { ChevronDown, Coins, Menu, User, X } from "lucide-react";
 import { getLocaleDict, SUPPORTED_LOCALES, type Locale } from "@/lib/i18n";
 
 interface AuthMeUser {
@@ -14,11 +14,27 @@ interface AuthMeUser {
   credits: number;
 }
 
+const STAMP_NAV_LINKS: [string, string][] = [
+  ["/stamps/japanese-hanko-maker", "Japanese Hanko Maker (丸印)"],
+  ["/stamps/japanese-kakuin-square-seal", "Japanese Kakuin Square Seal (角印)"],
+  ["/stamps/round-company-seal-generator", "Round Company Seal Generator"],
+  ["/stamps/german-firmenstempel-ust-idnr", "German Firmenstempel USt-IdNr"],
+  ["/stamps/french-tampon-entreprise-siret", "French Tampon Entreprise SIRET"],
+  ["/stamps/rectangular-date-stamp-online", "Rectangular Date Stamp Online"],
+  ["/stamps/us-llc-corporate-seal", "US LLC Corporate Seal"],
+  ["/stamps/transparent-png-stamp-maker", "Transparent PNG Stamp Maker"],
+];
+
 export function SiteHeader({ locale = "en" }: { locale?: Locale }) {
   const router = useRouter();
   const pathname = usePathname();
   const dict = getLocaleDict(locale);
   const [user, setUser] = useState<AuthMeUser | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
     let active = true;
@@ -55,6 +71,7 @@ export function SiteHeader({ locale = "en" }: { locale?: Locale }) {
 
   const handleLocaleChange = (next: string) => {
     document.cookie = `sb_locale=${next}; path=/; max-age=31536000; SameSite=Lax`;
+    setMenuOpen(false);
     if (next === "en") {
       router.push("/");
     } else {
@@ -69,8 +86,8 @@ export function SiteHeader({ locale = "en" }: { locale?: Locale }) {
           <img
             src="/icon.svg"
             alt="StampBeam Seal"
-            width={34}
-            height={34}
+            width={28}
+            height={28}
             className="sb-brand-mark"
           />
           <span>StampBeam</span>
@@ -81,29 +98,13 @@ export function SiteHeader({ locale = "en" }: { locale?: Locale }) {
             <span>{dict.navStudio}</span>
           </Link>
           <details style={{ position: "relative" }}>
-            <summary
-              className="sb-nav-link"
-              style={{ listStyle: "none" }}
-            >
+            <summary className="sb-nav-link" style={{ listStyle: "none" }}>
               <span>Stamp Types</span>
               <ChevronDown size={14} aria-hidden="true" />
             </summary>
             <div className="sb-dropdown-panel">
-              {[
-                ["/stamps/japanese-hanko-maker", "Japanese Hanko Maker (丸印)"],
-                ["/stamps/japanese-kakuin-square-seal", "Japanese Kakuin Square Seal (角印)"],
-                ["/stamps/round-company-seal-generator", "Round Company Seal Generator"],
-                ["/stamps/german-firmenstempel-ust-idnr", "German Firmenstempel USt-IdNr"],
-                ["/stamps/french-tampon-entreprise-siret", "French Tampon Entreprise SIRET"],
-                ["/stamps/rectangular-date-stamp-online", "Rectangular Date Stamp Online"],
-                ["/stamps/us-llc-corporate-seal", "US LLC Corporate Seal"],
-                ["/stamps/transparent-png-stamp-maker", "Transparent PNG Stamp Maker"],
-              ].map(([href, label]) => (
-                <Link
-                  key={href}
-                  href={href}
-                  className="sb-dropdown-item"
-                >
+              {STAMP_NAV_LINKS.map(([href, label]) => (
+                <Link key={href} href={href} className="sb-dropdown-item">
                   <span>{label}</span>
                 </Link>
               ))}
@@ -125,7 +126,7 @@ export function SiteHeader({ locale = "en" }: { locale?: Locale }) {
             aria-label="Language"
             value={currentLocale}
             onChange={(e) => handleLocaleChange(e.target.value)}
-            className="sb-lang-select"
+            className="sb-lang-select sb-desktop-only"
           >
             {SUPPORTED_LOCALES.map((code) => (
               <option key={code} value={code}>
@@ -136,17 +137,71 @@ export function SiteHeader({ locale = "en" }: { locale?: Locale }) {
 
           {user ? (
             <Link href="/library" className="sb-credit-pill" title={user.email}>
-              <Coins size={16} aria-hidden="true" />
+              <Coins size={14} aria-hidden="true" />
               <span>{user.credits}</span>
             </Link>
           ) : (
-            <Link href="/auth" className="sb-btn sb-btn-dark" style={{ minHeight: 38, padding: "0 14px", fontSize: 13.5 }}>
-              <User size={15} aria-hidden="true" />
+            <Link href="/auth" className="sb-btn sb-btn-dark sb-header-cta">
+              <User size={14} aria-hidden="true" />
               <span>{dict.navSignIn}</span>
             </Link>
           )}
+
+          <button
+            type="button"
+            className="sb-mobile-menu-btn"
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((v) => !v)}
+          >
+            {menuOpen ? <X size={19} aria-hidden="true" /> : <Menu size={19} aria-hidden="true" />}
+          </button>
         </div>
       </div>
+
+      {menuOpen && (
+        <div className="sb-mobile-drawer">
+          <div className="sb-container sb-mobile-drawer-inner">
+            <div className="sb-mobile-links">
+              <Link href="/#studio" className="sb-mobile-link" onClick={() => setMenuOpen(false)}>
+                {dict.navStudio}
+              </Link>
+              <Link href="/pricing" className="sb-mobile-link" onClick={() => setMenuOpen(false)}>
+                {dict.navPricing}
+              </Link>
+              <Link href="/library" className="sb-mobile-link" onClick={() => setMenuOpen(false)}>
+                {dict.navLibrary}
+              </Link>
+              <Link href="/about" className="sb-mobile-link" onClick={() => setMenuOpen(false)}>
+                About
+              </Link>
+            </div>
+            <div className="sb-mobile-subhead">Popular Stamp Templates</div>
+            <div className="sb-mobile-sublinks">
+              {STAMP_NAV_LINKS.slice(0, 6).map(([href, label]) => (
+                <Link key={href} href={href} className="sb-mobile-sublink" onClick={() => setMenuOpen(false)}>
+                  {label}
+                </Link>
+              ))}
+            </div>
+            <div className="sb-mobile-lang-row">
+              <span>Language</span>
+              <select
+                aria-label="Mobile Language"
+                value={currentLocale}
+                onChange={(e) => handleLocaleChange(e.target.value)}
+                className="sb-lang-select"
+              >
+                {SUPPORTED_LOCALES.map((code) => (
+                  <option key={code} value={code}>
+                    {code.toUpperCase()}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        </div>
+      )}
     </header>
   );
 }

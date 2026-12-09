@@ -528,8 +528,8 @@ export function StampStudio({ initialConfig, presetSlug, presetTitle }: StampStu
               transition: "all 0.15s ease",
             }}
           >
-            <Sparkles size={15} aria-hidden="true" style={{ color: studioTab === "ai" ? "#b91c1c" : "currentColor" }} />
-            <span>AI Smart Mode</span>
+            <Sparkles size={15} aria-hidden="true" style={{ flexShrink: 0, color: studioTab === "ai" ? "#b91c1c" : "currentColor" }} />
+            <span style={{ whiteSpace: "nowrap" }}>AI Smart Mode</span>
           </button>
           <button
             type="button"
@@ -543,13 +543,14 @@ export function StampStudio({ initialConfig, presetSlug, presetTitle }: StampStu
               cursor: "pointer",
               fontWeight: 600,
               fontSize: 13.5,
+              whiteSpace: "nowrap",
               background: studioTab === "classic" ? "#ffffff" : "transparent",
               color: studioTab === "classic" ? "#0b0d12" : "#525866",
               boxShadow: studioTab === "classic" ? "0 1px 3px rgba(11,13,18,0.08)" : "none",
               transition: "all 0.15s ease",
             }}
           >
-            Classic Manual Mode
+            Classic Manual
           </button>
         </div>
 

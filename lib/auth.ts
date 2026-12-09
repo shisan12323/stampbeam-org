@@ -1,8 +1,9 @@
 import { cookies } from "next/headers";
 import { getCfEnv, getD1, getMemoryStore, type FallbackUser } from "@/lib/d1";
+import { evaluateFreeTrialGrant, FREE_TRIAL_CREDITS, recordTrialSignalAndSealDevice } from "@/lib/anti-abuse";
 
 export const SESSION_COOKIE_NAME = "sb_session";
-export const WELCOME_CREDITS = 10;
+export const WELCOME_CREDITS = FREE_TRIAL_CREDITS;
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30; // 30 days
 
 export interface SessionUser {
@@ -229,7 +230,7 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   // Stateless cross-isolate fallback when Cloudflare D1 is not bound yet
   const mem = getMemoryStore();
   let row = mem.users.get(verified.uid);
-  const tokenCredits = typeof verified.cr === "number" ? verified.cr : WELCOME_CREDITS;
+  const tokenCredits = typeof verified.cr === "number" ? verified.cr : 0;
   if (!row) {
     const now = new Date().toISOString();
     const fallbackEmail = verified.em || `${verified.uid}@guest.stampbeam.org`;
@@ -267,7 +268,8 @@ export async function syncFallbackSessionCredits(user: SessionUser, newCredits: 
 export async function registerUser(
   rawEmail: string,
   password: string,
-  displayName?: string
+  displayName?: string,
+  request?: Request
 ): Promise<{ user: SessionUser; token: string } | { error: string; status: number }> {
   const email = rawEmail.trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -281,6 +283,8 @@ export async function registerUser(
   const id = `usr_${crypto.randomUUID().replace(/-/g, "").slice(0, 16)}`;
   const { hash, salt } = await hashPassword(password);
   const name = (displayName || email.split("@")[0]).trim().slice(0, 60);
+  const decision = await evaluateFreeTrialGrant({ request, email });
+  const initialCredits = decision.grantCredits;
   const db = await getD1();
 
   if (db) {
@@ -292,22 +296,24 @@ export async function registerUser(
       .prepare(
         "INSERT INTO users (id, email, password_hash, password_salt, display_name, is_guest, credits, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 0, ?, ?, ?)"
       )
-      .bind(id, email, hash, salt, name, WELCOME_CREDITS, now, now)
+      .bind(id, email, hash, salt, name, initialCredits, now, now)
       .run();
-    await db
-      .prepare(
-        "INSERT INTO credit_ledger (id, user_id, delta, balance_after, reason, reference_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)"
-      )
-      .bind(
-        `led_${crypto.randomUUID().replace(/-/g, "").slice(0, 16)}`,
-        id,
-        WELCOME_CREDITS,
-        WELCOME_CREDITS,
-        "welcome_bonus",
-        null,
-        now
-      )
-      .run();
+    if (initialCredits > 0) {
+      await db
+        .prepare(
+          "INSERT INTO credit_ledger (id, user_id, delta, balance_after, reason, reference_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)"
+        )
+        .bind(
+          `led_${crypto.randomUUID().replace(/-/g, "").slice(0, 16)}`,
+          id,
+          initialCredits,
+          initialCredits,
+          "welcome_bonus",
+          null,
+          now
+        )
+        .run();
+    }
   } else {
     const mem = getMemoryStore();
     if (mem.usersByEmail.has(email)) {
@@ -320,28 +326,32 @@ export async function registerUser(
       password_salt: salt,
       display_name: name,
       is_guest: 0,
-      credits: WELCOME_CREDITS,
+      credits: initialCredits,
       created_at: now,
       updated_at: now,
     };
     mem.users.set(id, row);
     mem.usersByEmail.set(email, id);
-    mem.ledger.push({
-      id: `led_${crypto.randomUUID().replace(/-/g, "").slice(0, 16)}`,
-      user_id: id,
-      delta: WELCOME_CREDITS,
-      balance_after: WELCOME_CREDITS,
-      reason: "welcome_bonus",
-      reference_id: null,
-      created_at: now,
-    });
+    if (initialCredits > 0) {
+      mem.ledger.push({
+        id: `led_${crypto.randomUUID().replace(/-/g, "").slice(0, 16)}`,
+        user_id: id,
+        delta: initialCredits,
+        balance_after: initialCredits,
+        reason: "welcome_bonus",
+        reference_id: null,
+        created_at: now,
+      });
+    }
   }
+
+  await recordTrialSignalAndSealDevice(id, decision);
 
   const { token, expiresAt } = await createSessionToken(id, {
     email,
     displayName: name,
     isGuest: false,
-    credits: WELCOME_CREDITS,
+    credits: initialCredits,
   });
   if (db) {
     const tokenHash = toHex(
@@ -361,7 +371,7 @@ export async function registerUser(
       email,
       displayName: name,
       isGuest: false,
-      credits: WELCOME_CREDITS,
+      credits: initialCredits,
       createdAt: now,
     },
     token,
@@ -425,13 +435,15 @@ export async function loginUser(
   return { user: mapUser(row), token };
 }
 
-export async function createGuestUser(): Promise<{ user: SessionUser; token: string }> {
+export async function createGuestUser(request?: Request): Promise<{ user: SessionUser; token: string }> {
   const shortId = crypto.randomUUID().replace(/-/g, "").slice(0, 10);
   const id = `gst_${shortId}`;
   const email = `guest-${shortId}@guest.stampbeam.org`;
   const displayName = `Guest ${shortId.slice(0, 4).toUpperCase()}`;
   const now = new Date().toISOString();
   const { hash, salt } = await hashPassword(crypto.randomUUID());
+  const decision = await evaluateFreeTrialGrant({ request, email });
+  const initialCredits = decision.grantCredits;
   const db = await getD1();
 
   if (db) {
@@ -439,22 +451,24 @@ export async function createGuestUser(): Promise<{ user: SessionUser; token: str
       .prepare(
         "INSERT INTO users (id, email, password_hash, password_salt, display_name, is_guest, credits, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 1, ?, ?, ?)"
       )
-      .bind(id, email, hash, salt, displayName, WELCOME_CREDITS, now, now)
+      .bind(id, email, hash, salt, displayName, initialCredits, now, now)
       .run();
-    await db
-      .prepare(
-        "INSERT INTO credit_ledger (id, user_id, delta, balance_after, reason, reference_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)"
-      )
-      .bind(
-        `led_${crypto.randomUUID().replace(/-/g, "").slice(0, 16)}`,
-        id,
-        WELCOME_CREDITS,
-        WELCOME_CREDITS,
-        "guest_welcome_bonus",
-        null,
-        now
-      )
-      .run();
+    if (initialCredits > 0) {
+      await db
+        .prepare(
+          "INSERT INTO credit_ledger (id, user_id, delta, balance_after, reason, reference_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)"
+        )
+        .bind(
+          `led_${crypto.randomUUID().replace(/-/g, "").slice(0, 16)}`,
+          id,
+          initialCredits,
+          initialCredits,
+          "guest_welcome_bonus",
+          null,
+          now
+        )
+        .run();
+    }
   } else {
     const mem = getMemoryStore();
     mem.users.set(id, {
@@ -464,18 +478,20 @@ export async function createGuestUser(): Promise<{ user: SessionUser; token: str
       password_salt: salt,
       display_name: displayName,
       is_guest: 1,
-      credits: WELCOME_CREDITS,
+      credits: initialCredits,
       created_at: now,
       updated_at: now,
     });
     mem.usersByEmail.set(email, id);
   }
 
+  await recordTrialSignalAndSealDevice(id, decision);
+
   const { token } = await createSessionToken(id, {
     email,
     displayName,
     isGuest: true,
-    credits: WELCOME_CREDITS,
+    credits: initialCredits,
   });
   return {
     user: {
@@ -483,7 +499,7 @@ export async function createGuestUser(): Promise<{ user: SessionUser; token: str
       email,
       displayName,
       isGuest: true,
-      credits: WELCOME_CREDITS,
+      credits: initialCredits,
       createdAt: now,
     },
     token,

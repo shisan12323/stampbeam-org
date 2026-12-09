@@ -3,7 +3,7 @@ import { AuthClient } from "@/components/AuthClient";
 
 export const metadata: Metadata = {
   title: "Sign In or Create Account | StampBeam",
-  description: "Access your StampBeam cloud library and 10 free welcome export credits.",
+  description: "Access your StampBeam cloud library and 2 free trial export credits.",
   robots: { index: false, follow: false },
 };
 

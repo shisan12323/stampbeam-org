@@ -35,7 +35,7 @@ export default function RefundPolicyPage() {
         <h2>1. Free Studio Evaluation</h2>
         <p>
           Every user can design unlimited stamps and download free 150 DPI transparent PNGs, plus
-          receive 10 free welcome credits upon creating an account, before purchasing a credit pack.
+          receive 2 free trial credits upon creating an account, before purchasing a credit pack.
         </p>
 
         <h2>2. 14-Day Refund Window</h2>

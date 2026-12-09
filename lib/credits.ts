@@ -73,19 +73,20 @@ export async function deductUserCredits(
   const db = await getD1();
 
   if (db) {
+    const upd = await db
+      .prepare("UPDATE users SET credits = credits - ?, updated_at = ? WHERE id = ? AND credits >= ?")
+      .bind(cost, now, userId, cost)
+      .run();
+    const changed = Number((upd as { meta?: { changes?: number } })?.meta?.changes ?? 0);
     const userRow = await db
       .prepare("SELECT credits FROM users WHERE id = ?")
       .bind(userId)
       .first<{ credits: number }>();
     if (!userRow) return { ok: false, error: "Account not found.", balance: 0 };
-    if (userRow.credits < cost) {
-      return { ok: false, error: "Insufficient credits.", balance: userRow.credits };
+    if (changed === 0) {
+      return { ok: false, error: "Insufficient credits.", balance: Number(userRow.credits) };
     }
-    const nextBalance = userRow.credits - cost;
-    await db
-      .prepare("UPDATE users SET credits = ?, updated_at = ? WHERE id = ? AND credits >= ?")
-      .bind(nextBalance, now, userId, cost)
-      .run();
+    const nextBalance = Number(userRow.credits);
     await db
       .prepare(
         "INSERT INTO credit_ledger (id, user_id, delta, balance_after, reason, reference_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)"
@@ -222,10 +223,12 @@ export async function fulfillOrderIdempotent(
     if (!order) return { status: "not_found" };
     if (order.status === "paid") return { status: "already_paid" };
 
-    await db
-      .prepare("UPDATE orders SET status = 'paid', provider_order_id = COALESCE(?, provider_order_id), updated_at = ? WHERE id = ?")
+    const upd = await db
+      .prepare("UPDATE orders SET status = 'paid', provider_order_id = COALESCE(?, provider_order_id), updated_at = ? WHERE id = ? AND status != 'paid'")
       .bind(providerOrderId || null, now, order.id)
       .run();
+    const changed = Number((upd as { meta?: { changes?: number } })?.meta?.changes ?? 0);
+    if (changed === 0) return { status: "already_paid" };
     const res = await grantUserCredits(order.user_id, order.credits, "credit_pack_purchase", order.id);
     return { status: "fulfilled", balance: res.balance };
   }

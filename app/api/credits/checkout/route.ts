@@ -63,7 +63,7 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           error:
-            "Checkout is being finalized for this region. Contact support@stampbeam.org or use your 10 free welcome credits in the studio.",
+            "Checkout is being finalized for this region. Contact support@stampbeam.org or use your 2 free trial credits in the studio.",
           orderId,
           configured: false,
         },

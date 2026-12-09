@@ -11,7 +11,7 @@ export async function POST(request: Request) {
   try {
     let user = await getSessionUser();
     if (!user) {
-      const created = await createGuestUser();
+      const created = await createGuestUser(request);
       await setSessionCookie(created.token);
       user = created.user;
     }

@@ -26,7 +26,10 @@
     "NEXT_PUBLIC_BASE_URL": "https://www.stampbeam.org",
     "ANYWAY_CHECKOUT_ENABLED": "true",
     "NEXT_PUBLIC_ANYWAY_ENABLED": "true",
-    "ANYWAY_MERCHANT_API_BASE_URL": "https://merchant-api-prod.anyway.sh"
+    "ANYWAY_ORG_ID": "ORG26ZTHH6U5EANHW",
+    "ANYWAY_MERCHANT_API_BASE_URL": "https://merchant-api-prod.anyway.sh",
+    "ANYWAY_WEBHOOK_SIGNING_KEY_URL": "https://api.anyway.sh/v1/webhooks/signing-key",
+    "ANYWAY_PRODUCT_MAP": "{\"starter\":{\"productId\":\"PRD26U40R0OWYGW0A\",\"pricingId\":\"PRC26SVJF5RUGI2VG\"},\"business\":{\"productId\":\"PRD26EGLT0RA1JZDH\",\"pricingId\":\"PRC26VF339ES663NQ\"},\"studio\":{\"productId\":\"PRD267E74J7UYL3LL\",\"pricingId\":\"PRC26957SBP85W4VZ\"}}"
   },
   "observability": {
     "enabled": true

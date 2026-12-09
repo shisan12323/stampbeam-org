@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { checkApiRateLimit, rateLimitErrorResponse } from "@/lib/anti-abuse";
 
 interface StampAiRequest {
   prompt?: string;
@@ -140,6 +141,15 @@ function deterministicParseStamp(prompt: string, imageHint?: StampAiRequest["ima
 
 export async function POST(request: Request) {
   try {
+    const burst = await checkApiRateLimit(request, { scope: "ai_stamp_min", limit: 6, windowSec: 60 });
+    if (!burst.allowed) {
+      return rateLimitErrorResponse(burst, "Too many AI design requests. Please wait a moment and try again.");
+    }
+    const daily = await checkApiRateLimit(request, { scope: "ai_stamp_day", limit: 20, windowSec: 86400 });
+    if (!daily.allowed) {
+      return rateLimitErrorResponse(daily, "Daily AI design limit reached for this network. Classic Manual Mode remains unlimited.");
+    }
+
     const body = (await request.json().catch(() => ({}))) as StampAiRequest;
     const prompt = (body.prompt || "").trim().slice(0, 800);
     if (!prompt && !body.imageHint) {

@@ -28,7 +28,7 @@ export default function PricingPage() {
         <div className="sb-badge">No Subscriptions • Credits Never Expire</div>
         <h1 className="sb-h1">Transparent One-Time Credit Packs</h1>
         <p className="sb-lead">
-          Every new StampBeam account starts with 10 free welcome credits. Free 150 DPI transparent
+          Every new StampBeam account starts with 2 free trial credits. Free 150 DPI transparent
           PNG downloads are always unlimited. Purchase a one-time credit pack whenever you need 300/600
           DPI clean PNGs, mathematical Vector SVG, or print-ready PDF sheets.
         </p>

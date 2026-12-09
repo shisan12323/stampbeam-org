@@ -39,7 +39,7 @@ const HOME_FAQS = [
   },
   {
     q: "Do I need a monthly subscription to download high-resolution digital stamps?",
-    a: "Never. Every new or guest account receives 10 free welcome credits to test 300/600 DPI PNG, vector SVG, and print PDF exports. When you need more, one-time credit packs start at $9 and never expire.",
+    a: "Never. Every new or guest account receives 2 free trial credits to test 300/600 DPI PNG, vector SVG, and print PDF exports. When you need more, one-time credit packs start at $9 and never expire.",
   },
   {
     q: "What is the difference between AI Smart Mode and Classic Manual Mode?",

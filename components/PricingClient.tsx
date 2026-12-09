@@ -41,7 +41,7 @@ export function PricingClient() {
       setMessage({
         text:
           data.error ||
-          "Checkout is temporarily unavailable. Use your 10 free welcome credits or contact support@stampbeam.org.",
+          "Checkout is temporarily unavailable. Use your 2 free trial credits or contact support@stampbeam.org.",
         isError: true,
       });
     } finally {

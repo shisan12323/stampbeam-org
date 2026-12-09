@@ -103,9 +103,28 @@ async function signPayload(payloadB64: string): Promise<string> {
   return toHex(new Uint8Array(sig));
 }
 
-export async function createSessionToken(userId: string): Promise<{ token: string; expiresAt: string }> {
+export interface SessionTokenPayload {
+  uid: string;
+  em?: string;
+  dn?: string;
+  g?: boolean;
+  cr?: number;
+}
+
+export async function createSessionToken(
+  userId: string,
+  meta?: { email?: string; displayName?: string; isGuest?: boolean; credits?: number }
+): Promise<{ token: string; expiresAt: string }> {
   const exp = Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS;
-  const payload = JSON.stringify({ uid: userId, exp, jti: crypto.randomUUID() });
+  const payload = JSON.stringify({
+    uid: userId,
+    exp,
+    jti: crypto.randomUUID(),
+    em: meta?.email,
+    dn: meta?.displayName,
+    g: meta?.isGuest,
+    cr: typeof meta?.credits === "number" ? meta.credits : undefined,
+  });
   const payloadB64 = base64UrlEncode(payload);
   const sig = await signPayload(payloadB64);
   return {
@@ -114,7 +133,7 @@ export async function createSessionToken(userId: string): Promise<{ token: strin
   };
 }
 
-export async function verifySessionToken(token: string): Promise<{ uid: string } | null> {
+export async function verifySessionToken(token: string): Promise<SessionTokenPayload | null> {
   const parts = token.split(".");
   if (parts.length !== 2) return null;
   const [payloadB64, sigHex] = parts;
@@ -126,10 +145,23 @@ export async function verifySessionToken(token: string): Promise<{ uid: string }
   }
   if (diff !== 0) return null;
   try {
-    const parsed = JSON.parse(base64UrlDecode(payloadB64)) as { uid?: string; exp?: number };
+    const parsed = JSON.parse(base64UrlDecode(payloadB64)) as {
+      uid?: string;
+      exp?: number;
+      em?: string;
+      dn?: string;
+      g?: boolean;
+      cr?: number;
+    };
     if (!parsed.uid || !parsed.exp) return null;
     if (parsed.exp < Math.floor(Date.now() / 1000)) return null;
-    return { uid: parsed.uid };
+    return {
+      uid: parsed.uid,
+      em: parsed.em,
+      dn: parsed.dn,
+      g: parsed.g,
+      cr: typeof parsed.cr === "number" ? parsed.cr : undefined,
+    };
   } catch {
     return null;
   }
@@ -188,7 +220,48 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   if (!token) return null;
   const verified = await verifySessionToken(token);
   if (!verified) return null;
-  return findUserById(verified.uid);
+
+  const db = await getD1();
+  if (db) {
+    return findUserById(verified.uid);
+  }
+
+  // Stateless cross-isolate fallback when Cloudflare D1 is not bound yet
+  const mem = getMemoryStore();
+  let row = mem.users.get(verified.uid);
+  const tokenCredits = typeof verified.cr === "number" ? verified.cr : WELCOME_CREDITS;
+  if (!row) {
+    const now = new Date().toISOString();
+    const fallbackEmail = verified.em || `${verified.uid}@guest.stampbeam.org`;
+    row = {
+      id: verified.uid,
+      email: fallbackEmail,
+      password_hash: "",
+      password_salt: "",
+      display_name: verified.dn || `Guest ${verified.uid.slice(-4).toUpperCase()}`,
+      is_guest: verified.g === false ? 0 : 1,
+      credits: tokenCredits,
+      created_at: now,
+      updated_at: now,
+    };
+    mem.users.set(row.id, row);
+    mem.usersByEmail.set(row.email, row.id);
+  } else if (typeof verified.cr === "number" && row.credits !== verified.cr) {
+    row.credits = verified.cr;
+  }
+  return mapUser(row);
+}
+
+export async function syncFallbackSessionCredits(user: SessionUser, newCredits: number): Promise<void> {
+  const db = await getD1();
+  if (db) return;
+  const { token } = await createSessionToken(user.id, {
+    email: user.email,
+    displayName: user.displayName,
+    isGuest: user.isGuest,
+    credits: newCredits,
+  });
+  await setSessionCookie(token);
 }
 
 export async function registerUser(
@@ -264,7 +337,12 @@ export async function registerUser(
     });
   }
 
-  const { token, expiresAt } = await createSessionToken(id);
+  const { token, expiresAt } = await createSessionToken(id, {
+    email,
+    displayName: name,
+    isGuest: false,
+    credits: WELCOME_CREDITS,
+  });
   if (db) {
     const tokenHash = toHex(
       new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token)))
@@ -320,7 +398,12 @@ export async function loginUser(
     return { error: "Invalid email or password.", status: 401 };
   }
 
-  const { token, expiresAt } = await createSessionToken(row.id);
+  const { token, expiresAt } = await createSessionToken(row.id, {
+    email: row.email,
+    displayName: row.display_name,
+    isGuest: Boolean(row.is_guest),
+    credits: Number(row.credits),
+  });
   if (db) {
     const tokenHash = toHex(
       new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token)))
@@ -388,7 +471,12 @@ export async function createGuestUser(): Promise<{ user: SessionUser; token: str
     mem.usersByEmail.set(email, id);
   }
 
-  const { token } = await createSessionToken(id);
+  const { token } = await createSessionToken(id, {
+    email,
+    displayName,
+    isGuest: true,
+    credits: WELCOME_CREDITS,
+  });
   return {
     user: {
       id,

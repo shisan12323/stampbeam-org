@@ -1,86 +1,113 @@
 import { NextResponse } from "next/server";
 import { fulfillOrderIdempotent } from "@/lib/credits";
 import { getCfEnv } from "@/lib/d1";
-
-async function verifySignature(rawBody: string, signatureHeader: string, secret: string): Promise<boolean> {
-  const key = await crypto.subtle.importKey(
-    "raw",
-    new TextEncoder().encode(secret),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign"]
-  );
-  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(rawBody));
-  const expected = Array.from(new Uint8Array(sig))
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
-  const cleaned = signatureHeader.replace(/^sha256=/i, "").trim().toLowerCase();
-  if (cleaned.length !== expected.length) return false;
-  let diff = 0;
-  for (let i = 0; i < cleaned.length; i++) {
-    diff |= cleaned.charCodeAt(i) ^ expected.charCodeAt(i);
-  }
-  return diff === 0;
-}
+import {
+  fetchAnywayOrderAuthoritative,
+  parseAnywayProductMap,
+  verifyAnywayWebhookEd25519,
+} from "@/lib/anyway-protocol";
 
 export async function POST(request: Request) {
   try {
-    const rawBody = await request.text();
+    const rawBuffer = new Uint8Array(await request.arrayBuffer());
     const env = await getCfEnv();
-    const secret = env.ANYWAY_WEBHOOK_SECRET || process.env.ANYWAY_WEBHOOK_SECRET || "";
 
-    if (secret) {
-      const sig =
-        request.headers.get("x-anyway-signature") ||
-        request.headers.get("x-webhook-signature") ||
-        "";
-      if (!sig || !(await verifySignature(rawBody, sig, secret))) {
-        return NextResponse.json({ error: "Invalid webhook signature." }, { status: 401 });
-      }
+    const sigCheck = await verifyAnywayWebhookEd25519({
+      rawBody: rawBuffer,
+      webhookId: request.headers.get("webhook-id"),
+      webhookTimestamp: request.headers.get("webhook-timestamp"),
+      webhookSignature: request.headers.get("webhook-signature"),
+      signingKeyUrl:
+        env.ANYWAY_WEBHOOK_SIGNING_KEY_URL || process.env.ANYWAY_WEBHOOK_SIGNING_KEY_URL,
+    });
+    if (!sigCheck.valid) {
+      return NextResponse.json({ error: sigCheck.reason }, { status: sigCheck.status });
     }
 
-    const payload = JSON.parse(rawBody) as {
+    const payload = JSON.parse(new TextDecoder().decode(rawBuffer)) as {
       event?: string;
       type?: string;
       data?: {
         id?: string;
         orderId?: string;
-        status?: string;
+        orgId?: string;
+        merchantReference?: string;
+        productId?: string;
+        product?: { id?: string; productId?: string };
         metadata?: { site?: string; orderId?: string };
       };
       metadata?: { site?: string; orderId?: string };
     };
 
+    const expectedOrgId = (env.ANYWAY_ORG_ID || process.env.ANYWAY_ORG_ID || "").trim();
+    if (expectedOrgId && payload.data?.orgId && payload.data.orgId !== expectedOrgId) {
+      return NextResponse.json({ error: "org_mismatch" }, { status: 403 });
+    }
+
+    const productMap = parseAnywayProductMap(env.ANYWAY_PRODUCT_MAP || process.env.ANYWAY_PRODUCT_MAP);
+    const ownProductIds = new Set(Object.values(productMap).map((p) => p.productId));
+    const eventProductId =
+      payload.data?.product?.id || payload.data?.product?.productId || payload.data?.productId || "";
     const metadata = payload.data?.metadata || payload.metadata || {};
-    // Cross-site webhook guard: return 200 ignored for events belonging to sibling sites.
-    if (metadata.site && metadata.site !== "stampbeam.org") {
-      return NextResponse.json({ ok: true, status: "ignored", reason: "other_site" }, { status: 200 });
+
+    if (
+      (metadata.site && metadata.site !== "stampbeam.org") ||
+      (ownProductIds.size > 0 && eventProductId && !ownProductIds.has(eventProductId))
+    ) {
+      return NextResponse.json({ ok: true, received: true, ignored: "other_site_order" }, { status: 200 });
     }
 
     const eventType = (payload.event || payload.type || "").toLowerCase();
-    const isCompleted =
-      eventType.includes("paid") ||
-      eventType.includes("completed") ||
-      eventType.includes("succeeded") ||
-      payload.data?.status === "paid";
-
-    if (!isCompleted) {
-      return NextResponse.json({ ok: true, status: "ignored", reason: "non_paid_event" }, { status: 200 });
+    if (eventType !== "order.paid" && eventType !== "checkout.session.completed" && eventType !== "payment.succeeded") {
+      return NextResponse.json({ ok: true, received: true, ignored: "non_paid_event" }, { status: 200 });
     }
 
-    const orderId = metadata.orderId || payload.data?.orderId || payload.data?.id || "";
-    if (!orderId) {
-      return NextResponse.json({ ok: true, status: "ignored", reason: "missing_order_id" }, { status: 200 });
+    const apiKey =
+      env.ANYWAY_API_KEY ||
+      env.ANYWAY_MERCHANT_API_KEY ||
+      process.env.ANYWAY_API_KEY ||
+      process.env.ANYWAY_MERCHANT_API_KEY;
+    const remoteOrderId = payload.data?.orderId || payload.data?.id || "";
+    if (!apiKey || !remoteOrderId) {
+      return NextResponse.json({ error: "missing_order_or_api_key" }, { status: 503 });
     }
 
-    const result = await fulfillOrderIdempotent(orderId, payload.data?.id);
+    const remoteOrder = await fetchAnywayOrderAuthoritative({
+      apiKey,
+      merchantApiBaseUrl: env.ANYWAY_MERCHANT_API_BASE_URL || process.env.ANYWAY_MERCHANT_API_BASE_URL,
+      orderId: remoteOrderId,
+    });
+    if ((remoteOrder.status || "").toUpperCase() !== "PAID") {
+      return NextResponse.json({ ok: true, received: true, ignored: "order_not_paid" }, { status: 200 });
+    }
+    if (expectedOrgId && remoteOrder.orgId && remoteOrder.orgId !== expectedOrgId) {
+      return NextResponse.json({ error: "authoritative_org_mismatch" }, { status: 403 });
+    }
+    const remoteProductId =
+      remoteOrder.product?.id || remoteOrder.product?.productId || remoteOrder.productId || "";
+    if (ownProductIds.size > 0 && remoteProductId && !ownProductIds.has(remoteProductId)) {
+      return NextResponse.json({ ok: true, received: true, ignored: "other_site_order" }, { status: 200 });
+    }
+
+    const localOrderId =
+      remoteOrder.merchantReference ||
+      remoteOrder.metadata?.orderId ||
+      metadata.orderId ||
+      payload.data?.merchantReference ||
+      "";
+    if (!localOrderId) {
+      return NextResponse.json({ ok: true, received: true, ignored: "missing_order_id" }, { status: 200 });
+    }
+
+    const result = await fulfillOrderIdempotent(
+      localOrderId,
+      remoteOrder.orderId || remoteOrder.id || remoteOrderId
+    );
     if (result.status === "not_found") {
-      // Cross-site or unknown order ID: acknowledge with 200 ignored to prevent retry storms.
-      return NextResponse.json({ ok: true, status: "ignored", reason: "order_not_found" }, { status: 200 });
+      return NextResponse.json({ ok: true, received: true, ignored: "other_site_order" }, { status: 200 });
     }
-
-    return NextResponse.json({ ok: true, status: result.status, balance: result.balance });
+    return NextResponse.json({ ok: true, received: true, ...result }, { status: 200 });
   } catch {
-    return NextResponse.json({ error: "Malformed webhook payload." }, { status: 400 });
+    return NextResponse.json({ error: "Webhook processing failed." }, { status: 400 });
   }
 }

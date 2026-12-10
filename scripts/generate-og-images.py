@@ -287,6 +287,10 @@ PRESET_CARDS = [
     ("shipping-warehouse-box-stamp", "Office & Workflow", "Shipping & Warehouse Box Stamp", "Industrial DISPATCHED, FRAGILE & warehouse lot stamps.", "rectangle", "#c42b23", "DISPATCHED", "BAY 07 • LOT W49"),
     ("inspection-qc-passed-stamp", "Office & Workflow", "Inspection QC Passed Stamp", "ISO quality control PASSED & inspector badge seals.", "circle", "#166534", "QC PASSED", "INSPECTOR #14"),
     ("custom-logo-rubber-stamp", "Creative & Retail", "Custom Logo Rubber Stamp", "Upload your PNG/SVG emblem into a curved circular seal.", "circle", "#1b1a18", "YOUR LOGO", "CUSTOM EMBLEM"),
+    ("eidas-company-seal-pdf-stamp", "Corporate & Tax", "EU eIDAS Company Seal PDF", "Visual EU corporate seal overlay with VAT ID & registry.", "circle", "#1d4ed8", "EU E-SEAL", "VAT DE298451203"),
+    ("uk-company-seal-limited-maker", "Corporate & Tax", "UK Limited Company Seal", "British Ltd common seal with Companies House CRN.", "circle", "#1b1a18", "COMMON SEAL", "UK CRN 14829034"),
+    ("apostille-certified-copy-stamp", "Professional", "Certified True Copy Stamp", "Legal true-copy verification & solicitor certification box.", "rectangle", "#1d4ed8", "TRUE COPY", "VERIFIED ORIGINAL"),
+    ("chinese-company-chop-seal-maker", "Asian Seals", "Chinese Company Chop Seal", "Bilingual English & Chinese vermilion trade seal PNG/SVG.", "circle", "#c42b23", "TRADE CHOP", "BILINGUAL SEAL"),
 ]
 
 

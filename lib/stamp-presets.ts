@@ -1277,6 +1277,174 @@ const SEEDS: PresetSeed[] = [
     ],
     relatedSlugs: ["coffee-shop-loyalty-card-stamp", "round-company-seal-generator", "wedding-monogram-wax-seal"],
   },
+  {
+    slug: "eidas-company-seal-pdf-stamp",
+    category: "Corporate & Tax",
+    coreKeyword: "EU eIDAS Visual Company Seal PDF Stamp",
+    subKeywords: ["European electronic seal artwork PNG", "digital corporate stamp for PDF contracts", "eIDAS visual stamp overlay SVG"],
+    h1: "EU eIDAS Visual Company Seal & PDF Stamp Maker",
+    heroLead:
+      "Design clean European corporate visual seal overlays (with EU VAT ID, Registration Number, and timestamp field) at 600 DPI transparent PNG & SVG to pair with your eIDAS digital signature workflow.",
+    config: {
+      shape: "circle",
+      topText: "NORDIC DIGITAL VENTURES GMBH • EU VAT DE298451203",
+      bottomText: "ELECTRONIC CORPORATE SEAL • VERIFIED PDF COPY",
+      centerLine1: "E-SEAL",
+      centerLine2: "EU · 2026",
+      centerLine3: "REG. HRB 248912",
+      borderStyle: "double",
+      inkColor: "#1d4ed8",
+      grunge: 8,
+      fontStyle: "sans",
+      dpi: 600,
+      rotation: 0,
+    },
+    useCases: [
+      "Creating crisp visual seal appearances for Adobe Acrobat, DocuSign, and EU eIDAS QES/AdES signing tools",
+      "Displaying legal entity name, EU VAT ID, and commercial registry number clearly on PDF contracts",
+      "Exporting true alpha-channel 600 DPI PNGs and vector SVGs with zero white background box",
+      "Standardizing cross-border EU B2B vendor onboarding packets and signed PDF invoices",
+    ],
+    faqCustom: [
+      {
+        question: "Does this visual seal replace a cryptographic eIDAS Qualified Electronic Seal?",
+        answer:
+          "No. StampBeam creates the crisp visual seal appearance graphic (PNG/SVG) that you upload into your eIDAS-accredited Qualified Trust Service Provider (QTSP) or PDF signing tool.",
+      },
+      {
+        question: "Can I include my EU VAT ID and commercial register number in the ring?",
+        answer:
+          "Yes. Enter your legal name, VAT ID (DE/FR/NL/BE/RO/PL), and registry number directly in the curved ring fields.",
+      },
+    ],
+    relatedSlugs: ["german-firmenstempel-ust-idnr", "french-tampon-entreprise-siret", "round-company-seal-generator"],
+  },
+  {
+    slug: "uk-company-seal-limited-maker",
+    category: "Corporate & Tax",
+    coreKeyword: "UK Limited Company Seal Maker",
+    subKeywords: ["UK Ltd common seal PNG", "Companies House CRN seal SVG", "British corporate embosser artwork"],
+    h1: "UK Limited (Ltd) Company Seal & CRN Stamp Maker",
+    heroLead:
+      "Generate traditional British Limited (Ltd) & LLP company seals displaying your exact Companies House name, Company Registration Number (CRN), and 'COMMON SEAL' ring in 600 DPI PNG and vector SVG.",
+    config: {
+      shape: "circle",
+      topText: "THAMES BRIDGE CONSULTING LIMITED",
+      bottomText: "COMPANY NO. 14829034 • ENGLAND & WALES",
+      centerLine1: "COMMON",
+      centerLine2: "SEAL",
+      centerLine3: "EST. 2026",
+      borderStyle: "double",
+      inkColor: "#1b1a18",
+      grunge: 10,
+      fontStyle: "serif",
+      dpi: 600,
+      rotation: 0,
+    },
+    useCases: [
+      "Authenticating UK share certificates, board resolutions, and deeds executed under common seal",
+      "Preparing vector SVG artwork for British brass embosser presses (40 mm / 50 mm)",
+      "Stamping international banking, apostille, and overseas subsidiary incorporation documents",
+      "Exporting 600 DPI monochrome transparent PNGs for UK PDF contracts and invoices",
+    ],
+    faqCustom: [
+      {
+        question: "What must appear on a UK Limited company common seal?",
+        answer:
+          "Under Section 45 of the UK Companies Act 2006, a company's common seal must have the exact registered company name engraved in legible characters; adding the Companies House number (CRN) is best practice.",
+      },
+      {
+        question: "Can I send the exported SVG to a UK embosser or rubber stamp maker?",
+        answer:
+          "Yes. The pure vector SVG scales cleanly to 40 mm pocket presses and 50 mm desk embossers.",
+      },
+    ],
+    relatedSlugs: ["us-llc-corporate-seal", "round-company-seal-generator", "apostille-certified-copy-stamp"],
+  },
+  {
+    slug: "apostille-certified-copy-stamp",
+    category: "Professional",
+    coreKeyword: "Apostille & Certified True Copy Stamp Maker",
+    subKeywords: ["certified true copy rubber stamp PNG", "Hague apostille draft stamp SVG", "legal true copy verification stamp"],
+    h1: "Certified True Copy & Legal Verification Stamp Maker",
+    heroLead:
+      "Create structured CERTIFIED TRUE COPY OF ORIGINAL stamps with date, certifier name, license/solicitor ID, and jurisdiction lines for legal bundles, immigration packets, and notarial drafts.",
+    config: {
+      shape: "rectangle",
+      topText: "CERTIFIED TRUE COPY OF ORIGINAL",
+      bottomText: "DATE: 10 DEC 2026 • SIGNATURE / LICENSE NO.",
+      centerLine1: "CERTIFIED TRUE COPY",
+      centerLine2: "VERIFIED AGAINST ORIGINAL",
+      centerLine3: "SOLICITOR / NOTARY REF.",
+      borderStyle: "double",
+      inkColor: "#1d4ed8",
+      grunge: 12,
+      fontStyle: "serif",
+      dpi: 600,
+      rotation: 0,
+    },
+    useCases: [
+      "Formatting crisp CERTIFIED TRUE COPY boxes for law firms, accountants, and licensed certifiers",
+      "Preparing bilingual document-certification rubber stamp dies (58×22 mm / 70×25 mm)",
+      "Stamping electronic compliance copies and KYC onboarding bundles in transparent cobalt or black ink",
+      "Generating clean 600 DPI PNGs and vector SVGs locally with zero client-data upload",
+    ],
+    faqCustom: [
+      {
+        question: "Who is authorized to apply a Certified True Copy stamp?",
+        answer:
+          "Only authorized professionals under local law (notaries, solicitors, CPAs, or commissioners of oaths) may legally certify copies. StampBeam provides graphic artwork only.",
+      },
+      {
+        question: "Can I switch between rectangular and round certified-copy borders?",
+        answer:
+          "Yes. Switch shape between Rectangular, Oval, and Circle in one click without losing your text.",
+      },
+    ],
+    relatedSlugs: ["notary-public-stamp-template", "lawyer-attorney-seal-generator", "uk-company-seal-limited-maker"],
+  },
+  {
+    slug: "chinese-company-chop-seal-maker",
+    category: "Asian Seals",
+    coreKeyword: "Chinese Company Chop & Bilingual Trade Seal Maker",
+    subKeywords: ["Chinese company chop PNG transparent", "bilingual China company seal generator", "red round chop for export contracts"],
+    h1: "Chinese Company Chop (公章) & Bilingual Trade Seal Maker",
+    heroLead:
+      "Design traditional vermilion-red circular Chinese & bilingual English/Chinese company chop artwork (with center star emblem and 600 DPI alpha PNG/SVG) for export quotations, packing lists, and specimen mockups.",
+    config: {
+      shape: "circle",
+      topText: "SHANGHAI HORIZON TRADING CO., LTD.",
+      bottomText: "上海地平线国际贸易有限公司 • 合同专用章",
+      centerLine1: "★",
+      centerLine2: "CONTRACT SEAL",
+      centerLine3: "EXPORT DEPT.",
+      borderStyle: "stars",
+      inkColor: "#c42b23",
+      grunge: 16,
+      fontStyle: "mincho",
+      dpi: 600,
+      rotation: -2,
+    },
+    useCases: [
+      "Adding bilingual company chop graphics to export commercial invoices, proforma quotes, and packing lists",
+      "Creating specimen seal layouts for cross-border manufacturing and trading teams",
+      "Exporting authentic vermilion-red (#c42b23) transparent PNGs that overlay cleanly over PDF tables",
+      "Generating vector SVG layouts for approved physical stamp fabrication",
+    ],
+    faqCustom: [
+      {
+        question: "Does StampBeam support Chinese characters and bilingual English/Chinese ring text?",
+        answer:
+          "Yes. Select Mincho or Gothic font styles to render crisp CJK characters alongside English trade names in the curved outer ring.",
+      },
+      {
+        question: "Does a visual chop replace an official PSB-registered physical company seal?",
+        answer:
+          "No. Official statutory PRC company chops must be registered with local authorities; StampBeam generates visual graphics for routine quotations, proformas, and approved digital workflows.",
+      },
+    ],
+    relatedSlugs: ["japanese-hanko-maker", "japanese-kakuin-square-seal", "korean-dojang-name-seal"],
+  },
 ];
 
 export const STAMP_PRESETS: StampPreset[] = SEEDS.map(buildPreset);

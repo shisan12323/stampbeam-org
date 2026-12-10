@@ -291,6 +291,10 @@ PRESET_CARDS = [
     ("uk-company-seal-limited-maker", "Corporate & Tax", "UK Limited Company Seal", "British Ltd common seal with Companies House CRN.", "circle", "#1b1a18", "COMMON SEAL", "UK CRN 14829034"),
     ("apostille-certified-copy-stamp", "Professional", "Certified True Copy Stamp", "Legal true-copy verification & solicitor certification box.", "rectangle", "#1d4ed8", "TRUE COPY", "VERIFIED ORIGINAL"),
     ("chinese-company-chop-seal-maker", "Asian Seals", "Chinese Company Chop Seal", "Bilingual English & Chinese vermilion trade seal PNG/SVG.", "circle", "#c42b23", "TRADE CHOP", "BILINGUAL SEAL"),
+    ("uscis-certified-translation-stamp", "Professional", "USCIS Certified Translation", "8 CFR 103.2(b)(3) translator certification stamp PNG/SVG.", "rectangle", "#1d4ed8", "USCIS CERT.", "8 CFR 103.2(b)(3)"),
+    ("california-notary-public-stamp-template", "Professional", "California Notary Template", "CA Gov. Code 8207 notary specimen layout in 600 DPI.", "rectangle", "#1b1a18", "CA NOTARY", "COMM. #2489104"),
+    ("texas-florida-notary-stamp-maker", "Professional", "Texas & Florida Notary Stamp", "TX §406.013 & FL §117.05 notary seal specimen SVG/PNG.", "rectangle", "#1b1a18", "TX / FL NOTARY", "NOTARY ID #13489"),
+    ("customs-eori-export-clearance-stamp", "Corporate & Tax", "EU EORI Export Stamp", "Exporter & freight-forwarder EORI commercial invoice seal.", "oval", "#1d4ed8", "EORI VERIFIED", "EXPORT CLEARANCE"),
 ]
 
 

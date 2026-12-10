@@ -1445,6 +1445,174 @@ const SEEDS: PresetSeed[] = [
     ],
     relatedSlugs: ["japanese-hanko-maker", "japanese-kakuin-square-seal", "korean-dojang-name-seal"],
   },
+  {
+    slug: "uscis-certified-translation-stamp",
+    category: "Professional",
+    coreKeyword: "USCIS Certified Translation Stamp Maker",
+    subKeywords: ["USCIS 8 CFR 103.2(b)(3) translator stamp PNG", "certified translation seal for immigration PDF", "ATA translator certification stamp SVG"],
+    h1: "USCIS Certified Translation & Immigration Stamp Maker",
+    heroLead:
+      "Design crisp CERTIFIED TRANSLATION stamps (with Translator Name, Date, Language Pair & 8 CFR 103.2(b)(3) certification block) in 600 DPI transparent PNG & SVG for USCIS green card, visa & birth certificate packets.",
+    config: {
+      shape: "rectangle",
+      topText: "CERTIFIED TRANSLATION • USCIS 8 CFR 103.2(b)(3)",
+      bottomText: "COMPLETE & ACCURATE TRANSLATION • DATE & SIGNATURE",
+      centerLine1: "CERTIFIED TRANSLATION",
+      centerLine2: "COMPETENT TRANSLATOR",
+      centerLine3: "REF. ATA / CERT. #2026",
+      borderStyle: "double",
+      inkColor: "#1d4ed8",
+      grunge: 10,
+      fontStyle: "serif",
+      dpi: 600,
+      rotation: 0,
+    },
+    useCases: [
+      "Stamping USCIS Form I-130, I-485, and N-400 foreign birth/marriage certificate translation packets",
+      "Formatting crisp transparent cobalt or black certification blocks for independent translators & agencies",
+      "Exporting 600 DPI alpha PNGs that sit cleanly beside the translator's signed Certificate of Translation Accuracy",
+      "Creating vector SVG layouts for physical self-inking translator office stamps (58×22 mm / 70×25 mm)",
+    ],
+    faqCustom: [
+      {
+        question: "What does USCIS require on a Certified Translation?",
+        answer:
+          "Under 8 CFR 103.2(b)(3), every foreign-language document submitted to USCIS must include a full English translation plus a signed certification stating the translator is competent to translate and that the translation is complete and accurate, with date, name, and address.",
+      },
+      {
+        question: "Does a visual stamp alone replace the signed Certificate of Translation Accuracy?",
+        answer:
+          "No. Pair this clean visual certification stamp with the translator's full written Certificate of Translation Accuracy and handwritten/digital signature.",
+      },
+    ],
+    relatedSlugs: ["apostille-certified-copy-stamp", "notary-public-stamp-template", "lawyer-attorney-seal-generator"],
+  },
+  {
+    slug: "california-notary-public-stamp-template",
+    category: "Professional",
+    coreKeyword: "California Notary Public Stamp Template",
+    subKeywords: ["California Gov Code 8207 notary seal layout", "CA notary serrated border stamp specimen", "California notary commission PNG SVG"],
+    h1: "California Notary Public Stamp & Seal Template (Gov. Code §8207)",
+    heroLead:
+      "Format California Notary Public specimen & draft seal artwork (Full Commissioned Name, County, Commission Number & Expiration Date) at 600 DPI transparent PNG & vector SVG.",
+    config: {
+      shape: "rectangle",
+      topText: "NOTARY PUBLIC — CALIFORNIA • LOS ANGELES COUNTY",
+      bottomText: "MY COMMISSION EXPIRES DEC 31, 2028",
+      centerLine1: "ELENA M. VARGAS",
+      centerLine2: "COMM. #2489104",
+      centerLine3: "STATE OF CALIFORNIA",
+      borderStyle: "dashed",
+      inkColor: "#1b1a18",
+      grunge: 8,
+      fontStyle: "serif",
+      dpi: 600,
+      rotation: 0,
+    },
+    useCases: [
+      "Previewing exact California Secretary of State notary commission text, county, and expiration layout",
+      "Checking line wrapping and legibility before ordering from a CA Secretary of State authorized seal vendor",
+      "Formatting clear specimen mockups for California real estate, escrow, and loan-signing documentation",
+      "Exporting 600 DPI monochrome transparent PNG & pure vector SVG locally with zero cloud upload",
+    ],
+    faqCustom: [
+      {
+        question: "What fields are required on a California Notary Public seal?",
+        answer:
+          "California Government Code §8207 requires the State Seal, 'Notary Public', the notary's exact commissioned name, county of principal place of business, commission number, expiration date, vendor ID, and a serrated/milled rectangular border (≤ 1×2.5 in) or circular border (≤ 2 in).",
+      },
+      {
+        question: "Can StampBeam manufacture a legally valid physical California notary stamp?",
+        answer:
+          "No. Under California law, official physical notary seals must be manufactured by a California Secretary of State authorized vendor using your official Certificate of Authorization. StampBeam generates specimen/draft artwork only.",
+      },
+    ],
+    relatedSlugs: ["notary-public-stamp-template", "texas-florida-notary-stamp-maker", "apostille-certified-copy-stamp"],
+  },
+  {
+    slug: "texas-florida-notary-stamp-maker",
+    category: "Professional",
+    coreKeyword: "Texas & Florida Notary Public Stamp Template",
+    subKeywords: ["Texas Gov Code 406.013 notary seal", "Florida Stat 117.05 notary stamp layout", "TX FL notary commission specimen SVG"],
+    h1: "Texas & Florida Notary Public Stamp Specimen Maker",
+    heroLead:
+      "Create structured Texas (Gov. Code §406.013) & Florida (Fla. Stat. §117.05) Notary Public seal specimen layouts displaying Commissioned Name, Notary ID #, State & Expiration Date in 600 DPI PNG & SVG.",
+    config: {
+      shape: "rectangle",
+      topText: "NOTARY PUBLIC • STATE OF TEXAS",
+      bottomText: "MY COMMISSION EXPIRES 11/30/2029",
+      centerLine1: "MARCUS D. REID",
+      centerLine2: "NOTARY ID #134892014",
+      centerLine3: "STATE OF TEXAS",
+      borderStyle: "double",
+      inkColor: "#1b1a18",
+      grunge: 8,
+      fontStyle: "serif",
+      dpi: 600,
+      rotation: 0,
+    },
+    useCases: [
+      "Formatting Texas Notary Public rectangular (≤ 1×2.5 in) or circular (≤ 2 in) seal layouts with Notary ID #",
+      "Formatting Florida Notary Public black-ink rubber stamp layouts with Commission # and Expiration Date",
+      "Reviewing exact spelling and commission dates before ordering physical stamps or RON electronic seal art",
+      "Exporting 600 DPI monochrome transparent PNG & vector SVG locally in your browser",
+    ],
+    faqCustom: [
+      {
+        question: "What must appear on a Texas or Florida Notary Public stamp?",
+        answer:
+          "Texas requires 'Notary Public, State of Texas', your commissioned name, Notary ID number, and commission expiration date. Florida requires 'Notary Public - State of Florida', your name, commission number, and expiration date in black ink.",
+      },
+      {
+        question: "Does StampBeam grant notary commission or RON authority?",
+        answer:
+          "No. Only actively commissioned Texas or Florida notaries may lawfully use an official notary seal; StampBeam generates graphic specimen/artwork files only.",
+      },
+    ],
+    relatedSlugs: ["california-notary-public-stamp-template", "notary-public-stamp-template", "us-llc-corporate-seal"],
+  },
+  {
+    slug: "customs-eori-export-clearance-stamp",
+    category: "Corporate & Tax",
+    coreKeyword: "EU EORI Customs & Export Clearance Stamp Maker",
+    subKeywords: ["EORI number commercial invoice stamp PNG", "freight forwarder customs clearance seal SVG", "export packing list & COO stamp"],
+    h1: "EU EORI Customs & Export Clearance Stamp Maker",
+    heroLead:
+      "Create official-style exporter & freight-forwarder stamps displaying your EU/UK EORI Number, VAT ID, Company Name & Port/Warehouse Code at 600 DPI transparent PNG & SVG for Commercial Invoices and Packing Lists.",
+    config: {
+      shape: "oval",
+      topText: "ROTTERDAM MARITIME LOGISTICS B.V.",
+      bottomText: "EORI: NL854321987 • EXPORT CLEARANCE",
+      centerLine1: "EORI VERIFIED",
+      centerLine2: "EXPORT DESK #02",
+      centerLine3: "CUSTOMS / COO",
+      borderStyle: "double",
+      inkColor: "#1d4ed8",
+      grunge: 14,
+      fontStyle: "sans",
+      dpi: 600,
+      rotation: -2,
+    },
+    useCases: [
+      "Stamping Commercial Invoices, Export Packing Lists, and Certificates of Origin (COO) with your EORI #",
+      "Identifying authorized customs brokers and freight-forwarder dispatch desks on air waybills & bills of lading",
+      "Exporting crisp 600 DPI cobalt or black transparent PNGs for digital PDF trade packets",
+      "Preparing vector SVG artwork for heavy-duty Trodat/Colop warehouse and export office mounts",
+    ],
+    faqCustom: [
+      {
+        question: "What is an EORI number on EU/UK export stamps?",
+        answer:
+          "An Economic Operators Registration and Identification (EORI) number (e.g., DE..., NL..., GB..., RO...) uniquely identifies businesses importing or exporting goods through EU or UK customs.",
+      },
+      {
+        question: "Can I include both my EORI number and EU VAT ID on one stamp?",
+        answer:
+          "Yes — switch to Rectangular or Tax-Corporate layout for 4–5 structured lines showing Company Name, EORI, VAT ID, and Port/Warehouse contact.",
+      },
+    ],
+    relatedSlugs: ["oval-business-stamp-maker", "shipping-warehouse-box-stamp", "german-firmenstempel-ust-idnr"],
+  },
 ];
 
 export const STAMP_PRESETS: StampPreset[] = SEEDS.map(buildPreset);

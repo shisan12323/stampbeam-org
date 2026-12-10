@@ -5,6 +5,7 @@ import { Check, ShieldAlert } from "lucide-react";
 import { StampStudio } from "@/components/StampStudio";
 import { CREDIT_PACKS } from "@/lib/credits";
 import { canonicalUrl, SITE_NAME, SITE_URL } from "@/lib/site";
+import { getStampComplianceProfile } from "@/lib/country-seal-compliance";
 import { getStampRichContent } from "@/lib/stamp-inner-content";
 import { getPresetBySlug, getRelatedPresets, STAMP_PRESETS } from "@/lib/stamp-presets";
 
@@ -54,6 +55,7 @@ export default async function StampPresetPage({
   }
 
   const rich = getStampRichContent(preset, Math.max(0, presetIndex));
+  const compliance = getStampComplianceProfile(preset);
   const relatedBase = getRelatedPresets(preset.relatedSlugs);
   const related = [
     ...relatedBase,
@@ -316,6 +318,47 @@ export default async function StampPresetPage({
       </section>
 
       {orderedCoreSections}
+
+      {/* Local Statutory Seal & Physical Sizing Compliance Card */}
+      <section className="sb-section sb-section-alt">
+        <div className="sb-container">
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+            <h2 className="sb-h2" style={{ margin: 0 }}>{compliance.heading}</h2>
+            <span className="sb-tag">{compliance.statuteBadge}</span>
+          </div>
+          <p style={{ color: "var(--sb-ink-soft)", fontSize: 15.5, lineHeight: 1.65, maxWidth: 860, margin: "10px 0 20px" }}>
+            {compliance.summary}
+          </p>
+          <div className="sb-grid-2" style={{ gap: 16 }}>
+            {compliance.mandatoryElements.map((el) => (
+              <article key={el.tag} className="sb-card" style={{ borderLeft: "4px solid #c42b23", padding: 18 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
+                  <span style={{ fontSize: 11.5, fontWeight: 800, padding: "2px 8px", borderRadius: 6, background: "#fef2f2", color: "#991b1b", fontFamily: "monospace" }}>
+                    {el.tag}
+                  </span>
+                  <h3 className="sb-h3" style={{ margin: 0, fontSize: 16 }}>{el.label}</h3>
+                </div>
+                <p style={{ margin: 0, fontSize: 14, color: "var(--sb-ink-soft)", lineHeight: 1.55 }}>{el.detail}</p>
+              </article>
+            ))}
+          </div>
+          <div className="sb-grid-3" style={{ marginTop: 16, gap: 16 }}>
+            <div className="sb-card" style={{ padding: 16 }}>
+              <div style={{ fontSize: 11.5, fontWeight: 700, textTransform: "uppercase", color: "#78716c" }}>Jurisdiction &amp; Official Dimensions</div>
+              <div style={{ fontSize: 14, fontWeight: 700, color: "var(--sb-ink)", marginTop: 5 }}>{compliance.jurisdiction}</div>
+              <div style={{ fontSize: 13.5, color: "var(--sb-ink-soft)", marginTop: 4 }}>{compliance.standardDimensions}</div>
+            </div>
+            <div className="sb-card" style={{ padding: 16 }}>
+              <div style={{ fontSize: 11.5, fontWeight: 700, textTransform: "uppercase", color: "#78716c" }}>Print &amp; Rubber-Die Engraving Spec</div>
+              <div style={{ fontSize: 13.5, color: "var(--sb-ink)", marginTop: 5, lineHeight: 1.55 }}>{compliance.engravingSpec}</div>
+            </div>
+            <div className="sb-card" style={{ padding: 16, background: "#fffbeb", borderColor: "#fde68a" }}>
+              <div style={{ fontSize: 11.5, fontWeight: 700, textTransform: "uppercase", color: "#92400e" }}>Statutory Legal Boundary</div>
+              <div style={{ fontSize: 13.5, color: "#78350f", marginTop: 5, lineHeight: 1.55 }}>{compliance.legalBoundary}</div>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* Capabilities vs. Honest Boundaries */}
       <section className="sb-section">

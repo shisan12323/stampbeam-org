@@ -28,7 +28,15 @@ const STAMP_NAV_LINKS: [string, string][] = [
 export function SiteHeader({ locale = "en" }: { locale?: Locale }) {
   const router = useRouter();
   const pathname = usePathname();
-  const dict = getLocaleDict(locale);
+  const currentLocale: Locale = (() => {
+    const seg = pathname?.split("/")[1] || "";
+    if ((SUPPORTED_LOCALES as readonly string[]).includes(seg)) {
+      return seg as Locale;
+    }
+    return locale;
+  })();
+
+  const dict = getLocaleDict(currentLocale);
   const [user, setUser] = useState<AuthMeUser | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -60,14 +68,6 @@ export function SiteHeader({ locale = "en" }: { locale?: Locale }) {
       window.removeEventListener("sb-auth-updated", onRefresh);
     };
   }, [pathname]);
-
-  const currentLocale: Locale = (() => {
-    const seg = pathname?.split("/")[1] || "";
-    if ((SUPPORTED_LOCALES as readonly string[]).includes(seg)) {
-      return seg as Locale;
-    }
-    return locale;
-  })();
 
   const handleLocaleChange = (next: string) => {
     document.cookie = `sb_locale=${next}; path=/; max-age=31536000; SameSite=Lax`;
@@ -130,7 +130,7 @@ export function SiteHeader({ locale = "en" }: { locale?: Locale }) {
           >
             {SUPPORTED_LOCALES.map((code) => (
               <option key={code} value={code}>
-                {code.toUpperCase()}
+                {code.toUpperCase()} · {getLocaleDict(code).nativeName}
               </option>
             ))}
           </select>
@@ -194,7 +194,7 @@ export function SiteHeader({ locale = "en" }: { locale?: Locale }) {
               >
                 {SUPPORTED_LOCALES.map((code) => (
                   <option key={code} value={code}>
-                    {code.toUpperCase()}
+                    {code.toUpperCase()} · {getLocaleDict(code).nativeName}
                   </option>
                 ))}
               </select>

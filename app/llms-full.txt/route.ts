@@ -1,4 +1,5 @@
 import { CREDIT_PACKS } from "@/lib/credits";
+import { EU_LOCALIZED_STAMPS } from "@/lib/eu-localized-stamps";
 import { NON_EN_LOCALES } from "@/lib/i18n";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { STAMP_PRESETS } from "@/lib/stamp-presets";
@@ -17,19 +18,31 @@ export function GET() {
     "- Rectangular Date & Office Stamp",
     "- Japanese Hanko (丸印 vertical 縦書き & horizontal 横書き)",
     "- Japanese Kakuin (角印 3-column right-to-left square grid)",
-    "- Corporate Tax-ID Stamp (German USt-IdNr, French SIRET/RCS, Spanish CIF/NIF, Brazilian CNPJ)",
+    "- Corporate Tax-ID Stamp (DE USt-IdNr, FR SIRET/RCS, ES CIF/NIF, PL NIP/KRS, NL KvK/BTW, IT P.IVA/REA, SE Org.nr, NO Org.nr MVA, DK CVR, FI Y-tunnus, BR CNPJ)",
     "",
     "## One-Time Credit Packs (Credits Never Expire)",
     ...CREDIT_PACKS.map(
       (pack) => `- ${pack.name}: $${pack.priceUsd} USD one-time for ${pack.credits} credits (${pack.perExportLabel})`
     ),
     "",
-    "## Localized Landing Pages",
+    `## Localized Landing Pages (${NON_EN_LOCALES.length + 1})`,
     `- EN: ${SITE_URL}/`,
     ...NON_EN_LOCALES.map((loc) => `- ${loc.toUpperCase()}: ${SITE_URL}/${loc}`),
     "",
-    `## All ${STAMP_PRESETS.length} Stamp Template Pages`,
+    `## Europe & Nordic Native Localized Inner Pages (${EU_LOCALIZED_STAMPS.length})`,
   ];
+
+  for (const item of EU_LOCALIZED_STAMPS) {
+    lines.push("");
+    lines.push(`### ${item.h1} (${item.nativeLanguageName})`);
+    lines.push(`- URL: ${SITE_URL}/${item.locale}/${item.slug}`);
+    lines.push(`- Jurisdiction: ${item.jurisdiction} (${item.statuteBadge})`);
+    lines.push(`- Standard Dimensions: ${item.standardDimensions}`);
+    lines.push(`- Summary: ${item.lead}`);
+  }
+
+  lines.push("");
+  lines.push(`## All ${STAMP_PRESETS.length} Stamp Template Pages`);
 
   for (const preset of STAMP_PRESETS) {
     lines.push("");

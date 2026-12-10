@@ -1060,3 +1060,189 @@ textarea {
     border-radius: 14px;
   }
 }
+
+/* 5-Archetype Inner Page Layout System (Mobile-Safe, Zero 390px Overflow) */
+.sb-hero-centered {
+  text-align: center;
+}
+.sb-hero-centered .sb-breadcrumbs,
+.sb-hero-centered .sb-trust-pills {
+  justify-content: center;
+}
+.sb-hero-centered .sb-h1,
+.sb-hero-centered .sb-lead {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.sb-hero-exec-split {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  align-items: start;
+  margin-bottom: 20px;
+}
+@media (min-width: 900px) {
+  .sb-hero-exec-split {
+    grid-template-columns: 1.35fr 0.85fr;
+    gap: 28px;
+  }
+}
+
+.sb-hero-accent-frame {
+  border-left: 4px solid var(--sb-vermilion);
+  padding-left: 18px;
+  margin-bottom: 20px;
+}
+
+/* Archetype 1: Vertical Timeline Rail (NOT 3 cards) */
+.sb-timeline-rail {
+  position: relative;
+  margin-top: 24px;
+  padding-left: 28px;
+  border-left: 2px solid var(--sb-vermilion);
+  display: grid;
+  gap: 24px;
+}
+.sb-timeline-node {
+  position: relative;
+  padding: 16px 20px;
+  border-radius: 12px;
+  background: var(--sb-paper-elevated);
+  border: 1px solid var(--sb-border);
+  box-shadow: var(--sb-shadow);
+}
+.sb-timeline-dot {
+  position: absolute;
+  left: -45px;
+  top: 16px;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: var(--sb-vermilion);
+  color: #ffffff;
+  font-family: var(--sb-font-mono);
+  font-size: 12px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 0 4px var(--sb-paper);
+}
+
+/* Archetype 2: Alternating Image-Left / Text-Right Rows */
+.sb-alt-visual-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  align-items: center;
+  padding: 18px;
+  border-radius: 14px;
+  background: var(--sb-paper-elevated);
+  border: 1px solid var(--sb-border);
+  box-shadow: var(--sb-shadow);
+}
+@media (min-width: 820px) {
+  .sb-alt-visual-row {
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 28px;
+    padding: 22px;
+  }
+  .sb-alt-visual-row-rev .sb-alt-visual-media {
+    order: 2;
+  }
+  .sb-alt-visual-row-rev .sb-alt-visual-copy {
+    order: 1;
+  }
+}
+
+/* Archetype 2: Compact Checklist Steps */
+.sb-checklist-steps {
+  margin-top: 18px;
+  border-radius: 14px;
+  background: var(--sb-paper-elevated);
+  border: 1px solid var(--sb-border);
+  overflow: hidden;
+  box-shadow: var(--sb-shadow);
+}
+.sb-checklist-step-row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 14px;
+  padding: 18px 20px;
+  align-items: start;
+}
+.sb-checklist-step-row + .sb-checklist-step-row {
+  border-top: 1px solid var(--sb-border);
+}
+
+/* Archetype 3: Horizontal 4-KPI Bar */
+.sb-kpi-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 14px;
+}
+.sb-kpi-tile {
+  background: #14161b;
+  color: #f8fafc;
+  border-radius: 12px;
+  padding: 16px 18px;
+  border-top: 3px solid var(--sb-vermilion);
+}
+
+/* Archetype 4: 3-Step Quick-Start Dark Banner */
+.sb-quickstart-banner {
+  background: #14161b;
+  color: #f8fafc;
+  border-radius: 16px;
+  padding: 24px;
+}
+.sb-quickstart-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 18px;
+  margin-top: 16px;
+}
+
+/* Archetype 4: Bento Visual Showcase */
+.sb-bento-visuals {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+@media (min-width: 900px) {
+  .sb-bento-visuals {
+    grid-template-columns: 1.15fr 0.85fr;
+    align-items: stretch;
+  }
+}
+.sb-bento-stack {
+  display: grid;
+  gap: 18px;
+}
+
+/* Compact Footer Europe & Nordic Strip */
+.sb-footer-eu-strip {
+  padding: 22px 0 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+  margin-bottom: 18px;
+}
+.sb-footer-eu-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 10px;
+}
+.sb-footer-eu-links a {
+  font-size: 13px;
+  color: #9ca3af;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+.sb-footer-eu-links a:hover {
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.25);
+}

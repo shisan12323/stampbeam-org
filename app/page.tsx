@@ -53,6 +53,7 @@ export const metadata: Metadata = {
   alternates: {
     canonical: canonicalUrl("/"),
     languages: {
+      "x-default": canonicalUrl("/"),
       en: canonicalUrl("/"),
       ...Object.fromEntries(NON_EN_LOCALES.map((loc) => [loc, canonicalUrl(`/${loc}`)])),
     },

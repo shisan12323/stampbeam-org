@@ -55,6 +55,7 @@ export default async function StampPresetPage({
   }
 
   const rich = getStampRichContent(preset, Math.max(0, presetIndex));
+  const variant = rich.layoutVariant;
   const compliance = getStampComplianceProfile(preset);
   const relatedBase = getRelatedPresets(preset.relatedSlugs);
   const related = [
@@ -114,11 +115,45 @@ export default async function StampPresetPage({
     ],
   };
 
-  const splitIntroSection = (
-    <section key="split" className="sb-section">
+  /* ── Shared Modular Building Blocks with Distinct Archetype Renderings ── */
+
+  const trustPillsRow = (
+    <div className="sb-trust-pills" style={{ display: "flex", flexWrap: "wrap", gap: 8, margin: "0 0 18px" }}>
+      {rich.trustBadges.map((b) => (
+        <span
+          key={b}
+          style={{
+            fontSize: 12.5,
+            fontWeight: 600,
+            padding: "5px 11px",
+            borderRadius: 999,
+            background: "#fff",
+            border: "1px solid var(--sb-border, #dfd6c7)",
+            color: "var(--sb-ink)",
+          }}
+        >
+          ✓ {b}
+        </span>
+      ))}
+    </div>
+  );
+
+  const breadcrumbsNav = (
+    <nav className="sb-breadcrumbs" aria-label="Breadcrumb">
+      <Link href="/"><span>StampBeam</span></Link>
+      <span>/</span>
+      <Link href="/#templates"><span>Templates</span></Link>
+      <span>/</span>
+      <span>{preset.coreKeyword}</span>
+    </nav>
+  );
+
+  // Archetype 0 / 1 / 2 editorial split with dark spec box + OG figure
+  const editorialSplitSection = (
+    <section key="editorial-split" className="sb-section">
       <div className="sb-container">
         <div className="sb-grid-2" style={{ alignItems: "start", gap: 32 }}>
-          <div>
+          <div style={{ minWidth: 0 }}>
             <h2 className="sb-h2">{rich.whyHeading}</h2>
             <p style={{ fontSize: 17, fontWeight: 700, color: "var(--sb-ink)", margin: "12px 0 14px", lineHeight: 1.55 }}>
               {rich.whyLead}
@@ -137,12 +172,12 @@ export default async function StampPresetPage({
             </ul>
           </div>
 
-          <div style={{ display: "grid", gap: 18 }}>
+          <div style={{ display: "grid", gap: 18, minWidth: 0 }}>
             <div style={{ background: "#1b1a18", color: "#faf8f4", borderRadius: 16, padding: 22 }}>
               <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: "0.06em", color: "#fca5a5", textTransform: "uppercase", marginBottom: 10 }}>
                 {rich.specTitle}
               </div>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 160px), 1fr))", gap: 12 }}>
                 {rich.specMetrics.map((m) => (
                   <div key={m.label} style={{ background: "rgba(255,255,255,0.06)", borderRadius: 10, padding: "10px 12px" }}>
                     <div style={{ fontSize: 11, color: "#a8a29e", textTransform: "uppercase" }}>{m.label}</div>
@@ -170,8 +205,100 @@ export default async function StampPresetPage({
     </section>
   );
 
-  const visualShowcaseSection = (
-    <section key="visuals" className="sb-section sb-section-alt">
+  // Archetype 3: Horizontal 4-KPI Bar + Editorial Why & OG figure
+  const kpiAndEditorialSection = (
+    <section key="kpi-editorial" className="sb-section">
+      <div className="sb-container">
+        <div className="sb-kpi-bar" style={{ marginBottom: 34 }}>
+          {rich.specMetrics.map((m) => (
+            <div key={m.label} className="sb-kpi-tile">
+              <div style={{ fontSize: 11, fontFamily: "var(--sb-font-mono)", textTransform: "uppercase", letterSpacing: "0.06em", color: "#94a3b8" }}>
+                {m.label}
+              </div>
+              <div style={{ fontSize: 16, fontWeight: 800, marginTop: 6, color: "#ffffff" }}>{m.value}</div>
+            </div>
+          ))}
+        </div>
+
+        <div className="sb-grid-2" style={{ alignItems: "center", gap: 32 }}>
+          <div style={{ minWidth: 0 }}>
+            <h2 className="sb-h2">{rich.whyHeading}</h2>
+            <p style={{ fontSize: 16.5, fontWeight: 700, color: "var(--sb-ink)", margin: "10px 0 12px", lineHeight: 1.55 }}>
+              {rich.whyLead}
+            </p>
+            {rich.whyParagraphs.map((para, i) => (
+              <p key={i} style={{ color: "var(--sb-ink-soft)", fontSize: 15, lineHeight: 1.7, margin: "0 0 12px" }}>
+                {para}
+              </p>
+            ))}
+            <ul style={{ paddingLeft: 20, margin: "10px 0 0", display: "grid", gap: 6 }}>
+              {preset.useCases.map((uc) => (
+                <li key={uc} style={{ color: "var(--sb-ink)", fontSize: 14.5 }}>{uc}</li>
+              ))}
+            </ul>
+          </div>
+          <figure className="sb-og-figure" style={{ margin: 0 }}>
+            <img src={preset.ogImage} alt={`${preset.h1} specification card`} width={1200} height={630} loading="eager" />
+            <figcaption className="sb-og-caption">
+              {preset.coreKeyword} — {preset.subKeywords.join(" • ")}
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+  );
+
+  // Archetype 4: Spec + Image Split (image left + editorial/specs right)
+  const specImageSplitSection = (
+    <section key="spec-image-split" className="sb-section">
+      <div className="sb-container">
+        <div className="sb-grid-2" style={{ alignItems: "start", gap: 32 }}>
+          <div style={{ display: "grid", gap: 16, minWidth: 0 }}>
+            <figure className="sb-og-figure" style={{ margin: 0 }}>
+              <img src={preset.ogImage} alt={`${preset.h1} specification card`} width={1200} height={630} loading="eager" />
+              <figcaption className="sb-og-caption">
+                {preset.coreKeyword} — {preset.subKeywords.join(" • ")}
+              </figcaption>
+            </figure>
+            <div className="sb-card" style={{ padding: 18 }}>
+              <div style={{ fontSize: 12, fontWeight: 700, fontFamily: "var(--sb-font-mono)", textTransform: "uppercase", color: "var(--sb-vermilion)", marginBottom: 10 }}>
+                {rich.specTitle}
+              </div>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 150px), 1fr))", gap: 10 }}>
+                {rich.specMetrics.map((m) => (
+                  <div key={m.label} style={{ padding: "8px 10px", borderRadius: 8, background: "var(--sb-paper-muted)", border: "1px solid var(--sb-border)" }}>
+                    <div style={{ fontSize: 10.5, color: "var(--sb-ink-muted)", textTransform: "uppercase" }}>{m.label}</div>
+                    <div style={{ fontSize: 13.5, fontWeight: 700, marginTop: 3 }}>{m.value}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div style={{ minWidth: 0 }}>
+            <h2 className="sb-h2">{rich.whyHeading}</h2>
+            <p style={{ fontSize: 16.5, fontWeight: 700, color: "var(--sb-ink)", margin: "10px 0 12px", lineHeight: 1.55 }}>
+              {rich.whyLead}
+            </p>
+            {rich.whyParagraphs.map((para, i) => (
+              <p key={i} style={{ color: "var(--sb-ink-soft)", fontSize: 15, lineHeight: 1.7, margin: "0 0 12px" }}>
+                {para}
+              </p>
+            ))}
+            <ul style={{ paddingLeft: 20, margin: "12px 0 0", display: "grid", gap: 7 }}>
+              {preset.useCases.map((uc) => (
+                <li key={uc} style={{ color: "var(--sb-ink)", fontSize: 14.5 }}>{uc}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+
+  // Visual Showcase — 4 distinct renderings across archetypes
+  const visuals3ColSection = (
+    <section key="visuals-3col" className="sb-section sb-section-alt">
       <div className="sb-container">
         <h2 className="sb-h2">{rich.visualsHeading}</h2>
         <p style={{ color: "var(--sb-ink-soft)", fontSize: 15.5, maxWidth: 760, margin: "8px 0 22px" }}>
@@ -180,13 +307,7 @@ export default async function StampPresetPage({
         <div className="sb-grid-3" style={{ gap: 20 }}>
           {rich.visuals.map((v) => (
             <figure key={v.src} className="sb-card" style={{ margin: 0, padding: 0, overflow: "hidden" }}>
-              <img
-                src={v.src}
-                alt={v.alt}
-                width={1200}
-                height={750}
-                style={{ width: "100%", height: "auto", display: "block" }}
-              />
+              <img src={v.src} alt={v.alt} width={1200} height={750} style={{ width: "100%", height: "auto", display: "block" }} />
               <figcaption style={{ padding: 16 }}>
                 <h3 className="sb-h3" style={{ margin: "0 0 6px", fontSize: 17 }}>{v.title}</h3>
                 <p style={{ margin: 0, fontSize: 14, color: "var(--sb-ink-soft)", lineHeight: 1.55 }}>{v.caption}</p>
@@ -198,8 +319,111 @@ export default async function StampPresetPage({
     </section>
   );
 
-  const stepsSection = (
-    <section key="steps" className="sb-section">
+  // Archetype 1: 1 Wide Hero Visual + 2 Half Cards Below
+  const visualsHeroPlusTwoSection = (
+    <section key="visuals-wide-two" className="sb-section sb-section-alt">
+      <div className="sb-container">
+        <h2 className="sb-h2">{rich.visualsHeading}</h2>
+        <p style={{ color: "var(--sb-ink-soft)", fontSize: 15.5, maxWidth: 760, margin: "8px 0 22px" }}>
+          {rich.visualsIntro}
+        </p>
+        <figure className="sb-card" style={{ margin: "0 0 20px", padding: 0, overflow: "hidden" }}>
+          <div className="sb-grid-2" style={{ gap: 0, alignItems: "center" }}>
+            <img
+              src={rich.visuals[0].src}
+              alt={rich.visuals[0].alt}
+              width={1200}
+              height={750}
+              style={{ width: "100%", height: "auto", display: "block" }}
+            />
+            <figcaption style={{ padding: 24 }}>
+              <span className="sb-tag">FEATURED SPECIMEN</span>
+              <h3 className="sb-h3" style={{ margin: "12px 0 8px", fontSize: 21 }}>{rich.visuals[0].title}</h3>
+              <p style={{ margin: 0, fontSize: 15, color: "var(--sb-ink-soft)", lineHeight: 1.65 }}>{rich.visuals[0].caption}</p>
+            </figcaption>
+          </div>
+        </figure>
+        <div className="sb-grid-2" style={{ gap: 20 }}>
+          {rich.visuals.slice(1).map((v) => (
+            <figure key={v.src} className="sb-card" style={{ margin: 0, padding: 0, overflow: "hidden" }}>
+              <img src={v.src} alt={v.alt} width={1200} height={750} style={{ width: "100%", height: "auto", display: "block" }} />
+              <figcaption style={{ padding: 18 }}>
+                <h3 className="sb-h3" style={{ margin: "0 0 6px", fontSize: 17 }}>{v.title}</h3>
+                <p style={{ margin: 0, fontSize: 14, color: "var(--sb-ink-soft)", lineHeight: 1.55 }}>{v.caption}</p>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+
+  // Archetype 2: Alternating Horizontal Image-Left / Text-Right Rows
+  const visualsAlternatingSection = (
+    <section key="visuals-alt-rows" className="sb-section">
+      <div className="sb-container">
+        <h2 className="sb-h2">{rich.visualsHeading}</h2>
+        <p style={{ color: "var(--sb-ink-soft)", fontSize: 15.5, maxWidth: 760, margin: "8px 0 22px" }}>
+          {rich.visualsIntro}
+        </p>
+        <div style={{ display: "grid", gap: 20 }}>
+          {rich.visuals.map((v, idx) => (
+            <figure
+              key={v.src}
+              className={`sb-alt-visual-row${idx % 2 === 1 ? " sb-alt-visual-row-rev" : ""}`}
+              style={{ margin: 0 }}
+            >
+              <div className="sb-alt-visual-media" style={{ borderRadius: 10, overflow: "hidden", border: "1px solid var(--sb-border)" }}>
+                <img src={v.src} alt={v.alt} width={1200} height={750} style={{ width: "100%", height: "auto", display: "block" }} />
+              </div>
+              <figcaption className="sb-alt-visual-copy" style={{ minWidth: 0 }}>
+                <span className="sb-tag">PLATE 0{idx + 1}</span>
+                <h3 className="sb-h3" style={{ margin: "10px 0 8px", fontSize: 20 }}>{v.title}</h3>
+                <p style={{ margin: 0, fontSize: 15, color: "var(--sb-ink-soft)", lineHeight: 1.65 }}>{v.caption}</p>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+
+  // Archetype 4: Bento Visuals
+  const visualsBentoSection = (
+    <section key="visuals-bento" className="sb-section sb-section-alt">
+      <div className="sb-container">
+        <h2 className="sb-h2">{rich.visualsHeading}</h2>
+        <p style={{ color: "var(--sb-ink-soft)", fontSize: 15.5, maxWidth: 760, margin: "8px 0 22px" }}>
+          {rich.visualsIntro}
+        </p>
+        <div className="sb-bento-visuals">
+          <figure className="sb-card" style={{ margin: 0, padding: 0, overflow: "hidden", display: "flex", flexDirection: "column" }}>
+            <img src={rich.visuals[0].src} alt={rich.visuals[0].alt} width={1200} height={750} style={{ width: "100%", height: "auto", display: "block" }} />
+            <figcaption style={{ padding: 20, marginTop: "auto" }}>
+              <span className="sb-tag">PRIMARY SPECIMEN</span>
+              <h3 className="sb-h3" style={{ margin: "10px 0 6px", fontSize: 19 }}>{rich.visuals[0].title}</h3>
+              <p style={{ margin: 0, fontSize: 14.5, color: "var(--sb-ink-soft)", lineHeight: 1.6 }}>{rich.visuals[0].caption}</p>
+            </figcaption>
+          </figure>
+          <div className="sb-bento-stack">
+            {rich.visuals.slice(1).map((v) => (
+              <figure key={v.src} className="sb-card" style={{ margin: 0, padding: 0, overflow: "hidden" }}>
+                <img src={v.src} alt={v.alt} width={1200} height={750} style={{ width: "100%", height: "auto", display: "block" }} />
+                <figcaption style={{ padding: 15 }}>
+                  <h3 className="sb-h3" style={{ margin: "0 0 4px", fontSize: 16 }}>{v.title}</h3>
+                  <p style={{ margin: 0, fontSize: 13.5, color: "var(--sb-ink-soft)", lineHeight: 1.5 }}>{v.caption}</p>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+
+  // Steps — 4 distinct renderings across archetypes
+  const stepsHorizontalCards = (
+    <section key="steps-cards" className="sb-section">
       <div className="sb-container">
         <h2 className="sb-h2">{rich.stepsHeading}</h2>
         <div className="sb-grid-3" style={{ marginTop: 20, gap: 20 }}>
@@ -226,6 +450,88 @@ export default async function StampPresetPage({
               <p style={{ margin: 0, fontSize: 15, color: "var(--sb-ink-soft)", lineHeight: 1.6 }}>{step.detail}</p>
             </article>
           ))}
+        </div>
+      </div>
+    </section>
+  );
+
+  // Archetype 1: Vertical Timeline Rail (left border line + circular nodes, NOT 3 cards)
+  const stepsTimelineRail = (
+    <section key="steps-timeline" className="sb-section">
+      <div className="sb-container">
+        <h2 className="sb-h2">{rich.stepsHeading}</h2>
+        <div className="sb-timeline-rail">
+          {rich.steps.map((step) => (
+            <article key={step.num} className="sb-timeline-node">
+              <span className="sb-timeline-dot" aria-hidden="true">{step.num}</span>
+              <h3 className="sb-h3" style={{ margin: "0 0 6px", fontSize: 18 }}>{step.title}</h3>
+              <p style={{ margin: 0, fontSize: 15, color: "var(--sb-ink-soft)", lineHeight: 1.65 }}>{step.detail}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+
+  // Archetype 2: Compact Checklist Steps
+  const stepsChecklistSection = (
+    <section key="steps-checklist" className="sb-section sb-section-alt">
+      <div className="sb-container">
+        <h2 className="sb-h2">{rich.stepsHeading}</h2>
+        <div className="sb-checklist-steps">
+          {rich.steps.map((step) => (
+            <div key={step.num} className="sb-checklist-step-row">
+              <span
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  padding: "4px 10px",
+                  borderRadius: 999,
+                  background: "#fef2f2",
+                  color: "#991b1b",
+                  fontFamily: "var(--sb-font-mono)",
+                  fontSize: 12,
+                  fontWeight: 800,
+                }}
+              >
+                STEP {step.num}
+              </span>
+              <div style={{ minWidth: 0 }}>
+                <h3 className="sb-h3" style={{ margin: "0 0 4px", fontSize: 17 }}>{step.title}</h3>
+                <p style={{ margin: 0, fontSize: 14.5, color: "var(--sb-ink-soft)", lineHeight: 1.6 }}>{step.detail}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+
+  // Archetype 4: 3-Step Quick-Start Dark Banner FIRST
+  const stepsQuickStartBanner = (
+    <section key="steps-quickstart" className="sb-section" style={{ paddingBottom: 24 }}>
+      <div className="sb-container">
+        <div className="sb-quickstart-banner">
+          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
+            <h2 className="sb-h2" style={{ margin: 0, color: "#ffffff", fontSize: "clamp(22px, 2.6vw, 30px)" }}>
+              {rich.stepsHeading}
+            </h2>
+            <span style={{ fontFamily: "var(--sb-font-mono)", fontSize: 11.5, color: "#fca5a5", textTransform: "uppercase", letterSpacing: "0.08em" }}>
+              QUICK-START WORKFLOW
+            </span>
+          </div>
+          <div className="sb-quickstart-grid">
+            {rich.steps.map((step) => (
+              <article key={step.num} style={{ background: "rgba(255,255,255,0.05)", borderRadius: 12, padding: 16, border: "1px solid rgba(255,255,255,0.08)" }}>
+                <span style={{ fontFamily: "var(--sb-font-mono)", fontSize: 12, fontWeight: 800, color: "#f87171" }}>
+                  {step.num} / 03
+                </span>
+                <h3 className="sb-h3" style={{ margin: "6px 0 6px", color: "#ffffff", fontSize: 16.5 }}>{step.title}</h3>
+                <p style={{ margin: 0, fontSize: 14, color: "#cbd5e1", lineHeight: 1.55 }}>{step.detail}</p>
+              </article>
+            ))}
+          </div>
         </div>
       </div>
     </section>
@@ -262,12 +568,255 @@ export default async function StampPresetPage({
     </section>
   );
 
-  const orderedCoreSections =
-    rich.layoutVariant === 0
-      ? [visualShowcaseSection, splitIntroSection, stepsSection, capabilitiesSection]
-      : rich.layoutVariant === 1
-        ? [splitIntroSection, stepsSection, visualShowcaseSection, capabilitiesSection]
-        : [visualShowcaseSection, capabilitiesSection, splitIntroSection, stepsSection];
+  const complianceSection = (
+    <section key="compliance" className="sb-section sb-section-alt">
+      <div className="sb-container">
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+          <h2 className="sb-h2" style={{ margin: 0 }}>{compliance.heading}</h2>
+          <span className="sb-tag">{compliance.statuteBadge}</span>
+        </div>
+        <p style={{ color: "var(--sb-ink-soft)", fontSize: 15.5, lineHeight: 1.65, maxWidth: 860, margin: "10px 0 20px" }}>
+          {compliance.summary}
+        </p>
+        <div className="sb-grid-2" style={{ gap: 16 }}>
+          {compliance.mandatoryElements.map((el) => (
+            <article key={el.tag} className="sb-card" style={{ borderLeft: "4px solid #c42b23", padding: 18 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6, flexWrap: "wrap" }}>
+                <span style={{ fontSize: 11.5, fontWeight: 800, padding: "2px 8px", borderRadius: 6, background: "#fef2f2", color: "#991b1b", fontFamily: "monospace" }}>
+                  {el.tag}
+                </span>
+                <h3 className="sb-h3" style={{ margin: 0, fontSize: 16 }}>{el.label}</h3>
+              </div>
+              <p style={{ margin: 0, fontSize: 14, color: "var(--sb-ink-soft)", lineHeight: 1.55 }}>{el.detail}</p>
+            </article>
+          ))}
+        </div>
+        <div className="sb-grid-3" style={{ marginTop: 16, gap: 16 }}>
+          <div className="sb-card" style={{ padding: 16 }}>
+            <div style={{ fontSize: 11.5, fontWeight: 700, textTransform: "uppercase", color: "#78716c" }}>Jurisdiction &amp; Official Dimensions</div>
+            <div style={{ fontSize: 14, fontWeight: 700, color: "var(--sb-ink)", marginTop: 5 }}>{compliance.jurisdiction}</div>
+            <div style={{ fontSize: 13.5, color: "var(--sb-ink-soft)", marginTop: 4 }}>{compliance.standardDimensions}</div>
+          </div>
+          <div className="sb-card" style={{ padding: 16 }}>
+            <div style={{ fontSize: 11.5, fontWeight: 700, textTransform: "uppercase", color: "#78716c" }}>Print &amp; Rubber-Die Engraving Spec</div>
+            <div style={{ fontSize: 13.5, color: "var(--sb-ink)", marginTop: 5, lineHeight: 1.55 }}>{compliance.engravingSpec}</div>
+          </div>
+          <div className="sb-card" style={{ padding: 16, background: "#fffbeb", borderColor: "#fde68a" }}>
+            <div style={{ fontSize: 11.5, fontWeight: 700, textTransform: "uppercase", color: "#92400e" }}>Statutory Legal Boundary</div>
+            <div style={{ fontSize: 13.5, color: "#78350f", marginTop: 5, lineHeight: 1.55 }}>{compliance.legalBoundary}</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+
+  const scopeSection = (
+    <section key="scope" className="sb-section">
+      <div className="sb-container">
+        <h2 className="sb-h2">{rich.scopeHeading}</h2>
+        <div className="sb-grid-2" style={{ marginTop: 18, gap: 20 }}>
+          <article className="sb-card" style={{ borderTop: "4px solid #15803d" }}>
+            <h3 className="sb-h3" style={{ color: "#166534", margin: "0 0 12px" }}>{rich.inScopeTitle}</h3>
+            <ul style={{ margin: 0, paddingLeft: 20, display: "grid", gap: 10 }}>
+              {rich.inScope.map((item) => (
+                <li key={item} style={{ fontSize: 15, color: "var(--sb-ink)", lineHeight: 1.55 }}>{item}</li>
+              ))}
+            </ul>
+          </article>
+          <article className="sb-card" style={{ borderTop: "4px solid #b45309" }}>
+            <h3 className="sb-h3" style={{ color: "#9a3412", margin: "0 0 12px" }}>{rich.outScopeTitle}</h3>
+            <ul style={{ margin: 0, paddingLeft: 20, display: "grid", gap: 10 }}>
+              {rich.outScope.map((item) => (
+                <li key={item} style={{ fontSize: 15, color: "var(--sb-ink-soft)", lineHeight: 1.55 }}>{item}</li>
+              ))}
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+  );
+
+  const personasSection = (
+    <section key="personas" className="sb-section sb-section-alt">
+      <div className="sb-container">
+        <h2 className="sb-h2">{rich.personasHeading}</h2>
+        <div className="sb-grid-3" style={{ marginTop: 18, gap: 20 }}>
+          {rich.personas.map((p) => (
+            <article key={p.role} className="sb-card" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              <span className="sb-tag" style={{ alignSelf: "flex-start" }}>{p.badge}</span>
+              <h3 className="sb-h3" style={{ margin: 0, fontSize: 18 }}>{p.role}</h3>
+              <p style={{ margin: 0, fontSize: 14.5, color: "var(--sb-ink-soft)", lineHeight: 1.6 }}>
+                <strong>Scenario:</strong> {p.scenario}
+              </p>
+              <p style={{ margin: 0, fontSize: 14.5, color: "var(--sb-ink)", lineHeight: 1.6 }}>
+                <strong>Outcome:</strong> {p.outcome}
+              </p>
+              <p style={{ margin: "auto 0 0", paddingTop: 10, borderTop: "1px solid var(--sb-border, #e7dfd0)", fontSize: 13.5, fontWeight: 600, color: "#c42b23" }}>
+                Takeaway: {p.takeaway}
+              </p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+
+  const reviewsSection = (
+    <section key="reviews" className="sb-section">
+      <div className="sb-container">
+        <h2 className="sb-h2">{rich.reviewsHeading}</h2>
+        <div className="sb-grid-3" style={{ marginTop: 18, gap: 20 }}>
+          {rich.reviews.map((r) => (
+            <article key={r.author} className="sb-card" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              <p style={{ margin: 0, fontSize: 15, color: "var(--sb-ink)", lineHeight: 1.65 }}>&ldquo;{r.quote}&rdquo;</p>
+              <div style={{ marginTop: "auto", paddingTop: 10, borderTop: "1px solid var(--sb-border, #e7dfd0)" }}>
+                <div style={{ fontWeight: 700, fontSize: 14 }}>{r.author}</div>
+                <div style={{ fontSize: 12.5, color: "var(--sb-ink-soft)" }}>{r.role} · {r.context}</div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+
+  /* ── Archetype-Specific Hero Header ── */
+  const heroHeader =
+    variant === 1 ? (
+      // Archetype 1: Centered Hero
+      <div className="sb-hero-centered">
+        {breadcrumbsNav}
+        <div className="sb-badge">{preset.category}</div>
+        <h1 className="sb-h1">{preset.h1}</h1>
+        <p className="sb-lead" style={{ textWrap: "balance" }}>{preset.heroLead}</p>
+        {trustPillsRow}
+      </div>
+    ) : variant === 2 ? (
+      // Archetype 2: Executive Split Hero (headline left + compact statutory badge box right)
+      <>
+        {breadcrumbsNav}
+        <div className="sb-hero-exec-split">
+          <div style={{ minWidth: 0 }}>
+            <div className="sb-badge">{preset.category}</div>
+            <h1 className="sb-h1">{preset.h1}</h1>
+            <p className="sb-lead" style={{ textWrap: "balance", marginBottom: 14 }}>{preset.heroLead}</p>
+            {trustPillsRow}
+          </div>
+          <aside
+            style={{
+              background: "#14161b",
+              color: "#f8fafc",
+              borderRadius: 14,
+              padding: 18,
+              border: "1px solid rgba(255,255,255,0.1)",
+              minWidth: 0,
+            }}
+          >
+            <div style={{ fontFamily: "var(--sb-font-mono)", fontSize: 11, color: "#fca5a5", textTransform: "uppercase", letterSpacing: "0.08em" }}>
+              {compliance.statuteBadge}
+            </div>
+            <div style={{ fontSize: 15, fontWeight: 700, marginTop: 8 }}>{compliance.jurisdiction}</div>
+            <div style={{ fontSize: 13, color: "#cbd5e1", marginTop: 6, lineHeight: 1.5 }}>{compliance.standardDimensions}</div>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 12 }}>
+              {rich.specMetrics.slice(0, 2).map((m) => (
+                <div key={m.label} style={{ background: "rgba(255,255,255,0.06)", borderRadius: 8, padding: "8px 10px" }}>
+                  <div style={{ fontSize: 10, color: "#94a3b8", textTransform: "uppercase" }}>{m.label}</div>
+                  <div style={{ fontSize: 12.5, fontWeight: 700, marginTop: 2 }}>{m.value}</div>
+                </div>
+              ))}
+            </div>
+          </aside>
+        </div>
+      </>
+    ) : variant === 3 ? (
+      // Archetype 3: Accent-Bordered Hero
+      <>
+        {breadcrumbsNav}
+        <div className="sb-hero-accent-frame">
+          <span className="sb-eyebrow-label">{preset.category} · {compliance.statuteBadge}</span>
+          <h1 className="sb-h1">{preset.h1}</h1>
+          <p className="sb-lead" style={{ textWrap: "balance", marginBottom: 14 }}>{preset.heroLead}</p>
+          {trustPillsRow}
+        </div>
+      </>
+    ) : variant === 4 ? (
+      // Archetype 4: Minimal Top-Pill Hero
+      <>
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 12 }}>
+          {breadcrumbsNav}
+          <span className="sb-tag">{preset.category}</span>
+        </div>
+        <h1 className="sb-h1" style={{ marginBottom: 10 }}>{preset.h1}</h1>
+        <p className="sb-lead" style={{ textWrap: "balance", marginBottom: 14 }}>{preset.heroLead}</p>
+        {trustPillsRow}
+      </>
+    ) : (
+      // Archetype 0: Asymmetric Editorial Hero
+      <>
+        {breadcrumbsNav}
+        <div className="sb-badge">{preset.category}</div>
+        <h1 className="sb-h1">{preset.h1}</h1>
+        <p className="sb-lead" style={{ textWrap: "balance" }}>{preset.heroLead}</p>
+        {trustPillsRow}
+      </>
+    );
+
+  /* ── Archetype-Specific Section Orchestration (5 Distinct Flows) ── */
+  const orderedBodySections =
+    variant === 0
+      ? [
+          editorialSplitSection,
+          visuals3ColSection,
+          stepsHorizontalCards,
+          capabilitiesSection,
+          complianceSection,
+          scopeSection,
+          personasSection,
+          reviewsSection,
+        ]
+      : variant === 1
+        ? [
+            visualsHeroPlusTwoSection,
+            stepsTimelineRail,
+            complianceSection,
+            editorialSplitSection,
+            capabilitiesSection,
+            scopeSection,
+            personasSection,
+            reviewsSection,
+          ]
+        : variant === 2
+          ? [
+              complianceSection,
+              visualsAlternatingSection,
+              stepsChecklistSection,
+              editorialSplitSection,
+              capabilitiesSection,
+              scopeSection,
+              personasSection,
+              reviewsSection,
+            ]
+          : variant === 3
+            ? [
+                personasSection,
+                visuals3ColSection,
+                kpiAndEditorialSection,
+                stepsHorizontalCards,
+                complianceSection,
+                capabilitiesSection,
+                scopeSection,
+                reviewsSection,
+              ]
+            : [
+                stepsQuickStartBanner,
+                specImageSplitSection,
+                complianceSection,
+                visualsBentoSection,
+                capabilitiesSection,
+                scopeSection,
+                personasSection,
+                reviewsSection,
+              ];
 
   return (
     <>
@@ -276,38 +825,9 @@ export default async function StampPresetPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdGraph) }}
       />
 
-      <section className="sb-hero">
+      <section className="sb-hero" data-layout-archetype={variant}>
         <div className="sb-container">
-          <nav className="sb-breadcrumbs" aria-label="Breadcrumb">
-            <Link href="/"><span>StampBeam</span></Link>
-            <span>/</span>
-            <Link href="/#templates"><span>Templates</span></Link>
-            <span>/</span>
-            <span>{preset.coreKeyword}</span>
-          </nav>
-
-          <div className="sb-badge">{preset.category}</div>
-          <h1 className="sb-h1">{preset.h1}</h1>
-          <p className="sb-lead" style={{ textWrap: "balance" }}>{preset.heroLead}</p>
-
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, margin: "0 0 18px" }}>
-            {rich.trustBadges.map((b) => (
-              <span
-                key={b}
-                style={{
-                  fontSize: 12.5,
-                  fontWeight: 600,
-                  padding: "5px 11px",
-                  borderRadius: 999,
-                  background: "#fff",
-                  border: "1px solid var(--sb-border, #dfd6c7)",
-                  color: "var(--sb-ink)",
-                }}
-              >
-                ✓ {b}
-              </span>
-            ))}
-          </div>
+          {heroHeader}
 
           <StampStudio
             initialConfig={preset.config}
@@ -317,115 +837,7 @@ export default async function StampPresetPage({
         </div>
       </section>
 
-      {orderedCoreSections}
-
-      {/* Local Statutory Seal & Physical Sizing Compliance Card */}
-      <section className="sb-section sb-section-alt">
-        <div className="sb-container">
-          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
-            <h2 className="sb-h2" style={{ margin: 0 }}>{compliance.heading}</h2>
-            <span className="sb-tag">{compliance.statuteBadge}</span>
-          </div>
-          <p style={{ color: "var(--sb-ink-soft)", fontSize: 15.5, lineHeight: 1.65, maxWidth: 860, margin: "10px 0 20px" }}>
-            {compliance.summary}
-          </p>
-          <div className="sb-grid-2" style={{ gap: 16 }}>
-            {compliance.mandatoryElements.map((el) => (
-              <article key={el.tag} className="sb-card" style={{ borderLeft: "4px solid #c42b23", padding: 18 }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
-                  <span style={{ fontSize: 11.5, fontWeight: 800, padding: "2px 8px", borderRadius: 6, background: "#fef2f2", color: "#991b1b", fontFamily: "monospace" }}>
-                    {el.tag}
-                  </span>
-                  <h3 className="sb-h3" style={{ margin: 0, fontSize: 16 }}>{el.label}</h3>
-                </div>
-                <p style={{ margin: 0, fontSize: 14, color: "var(--sb-ink-soft)", lineHeight: 1.55 }}>{el.detail}</p>
-              </article>
-            ))}
-          </div>
-          <div className="sb-grid-3" style={{ marginTop: 16, gap: 16 }}>
-            <div className="sb-card" style={{ padding: 16 }}>
-              <div style={{ fontSize: 11.5, fontWeight: 700, textTransform: "uppercase", color: "#78716c" }}>Jurisdiction &amp; Official Dimensions</div>
-              <div style={{ fontSize: 14, fontWeight: 700, color: "var(--sb-ink)", marginTop: 5 }}>{compliance.jurisdiction}</div>
-              <div style={{ fontSize: 13.5, color: "var(--sb-ink-soft)", marginTop: 4 }}>{compliance.standardDimensions}</div>
-            </div>
-            <div className="sb-card" style={{ padding: 16 }}>
-              <div style={{ fontSize: 11.5, fontWeight: 700, textTransform: "uppercase", color: "#78716c" }}>Print &amp; Rubber-Die Engraving Spec</div>
-              <div style={{ fontSize: 13.5, color: "var(--sb-ink)", marginTop: 5, lineHeight: 1.55 }}>{compliance.engravingSpec}</div>
-            </div>
-            <div className="sb-card" style={{ padding: 16, background: "#fffbeb", borderColor: "#fde68a" }}>
-              <div style={{ fontSize: 11.5, fontWeight: 700, textTransform: "uppercase", color: "#92400e" }}>Statutory Legal Boundary</div>
-              <div style={{ fontSize: 13.5, color: "#78350f", marginTop: 5, lineHeight: 1.55 }}>{compliance.legalBoundary}</div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Capabilities vs. Honest Boundaries */}
-      <section className="sb-section">
-        <div className="sb-container">
-          <h2 className="sb-h2">{rich.scopeHeading}</h2>
-          <div className="sb-grid-2" style={{ marginTop: 18, gap: 20 }}>
-            <article className="sb-card" style={{ borderTop: "4px solid #15803d" }}>
-              <h3 className="sb-h3" style={{ color: "#166534", margin: "0 0 12px" }}>{rich.inScopeTitle}</h3>
-              <ul style={{ margin: 0, paddingLeft: 20, display: "grid", gap: 10 }}>
-                {rich.inScope.map((item) => (
-                  <li key={item} style={{ fontSize: 15, color: "var(--sb-ink)", lineHeight: 1.55 }}>{item}</li>
-                ))}
-              </ul>
-            </article>
-            <article className="sb-card" style={{ borderTop: "4px solid #b45309" }}>
-              <h3 className="sb-h3" style={{ color: "#9a3412", margin: "0 0 12px" }}>{rich.outScopeTitle}</h3>
-              <ul style={{ margin: 0, paddingLeft: 20, display: "grid", gap: 10 }}>
-                {rich.outScope.map((item) => (
-                  <li key={item} style={{ fontSize: 15, color: "var(--sb-ink-soft)", lineHeight: 1.55 }}>{item}</li>
-                ))}
-              </ul>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      {/* Who Uses & Real-World Scenarios */}
-      <section className="sb-section sb-section-alt">
-        <div className="sb-container">
-          <h2 className="sb-h2">{rich.personasHeading}</h2>
-          <div className="sb-grid-3" style={{ marginTop: 18, gap: 20 }}>
-            {rich.personas.map((p) => (
-              <article key={p.role} className="sb-card" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                <span className="sb-tag" style={{ alignSelf: "flex-start" }}>{p.badge}</span>
-                <h3 className="sb-h3" style={{ margin: 0, fontSize: 18 }}>{p.role}</h3>
-                <p style={{ margin: 0, fontSize: 14.5, color: "var(--sb-ink-soft)", lineHeight: 1.6 }}>
-                  <strong>Scenario:</strong> {p.scenario}
-                </p>
-                <p style={{ margin: 0, fontSize: 14.5, color: "var(--sb-ink)", lineHeight: 1.6 }}>
-                  <strong>Outcome:</strong> {p.outcome}
-                </p>
-                <p style={{ margin: "auto 0 0", paddingTop: 10, borderTop: "1px solid var(--sb-border, #e7dfd0)", fontSize: 13.5, fontWeight: 600, color: "#c42b23" }}>
-                  Takeaway: {p.takeaway}
-                </p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* User Reviews */}
-      <section className="sb-section">
-        <div className="sb-container">
-          <h2 className="sb-h2">{rich.reviewsHeading}</h2>
-          <div className="sb-grid-3" style={{ marginTop: 18, gap: 20 }}>
-            {rich.reviews.map((r) => (
-              <article key={r.author} className="sb-card" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                <p style={{ margin: 0, fontSize: 15, color: "var(--sb-ink)", lineHeight: 1.65 }}>&ldquo;{r.quote}&rdquo;</p>
-                <div style={{ marginTop: "auto", paddingTop: 10, borderTop: "1px solid var(--sb-border, #e7dfd0)" }}>
-                  <div style={{ fontWeight: 700, fontSize: 14 }}>{r.author}</div>
-                  <div style={{ fontSize: 12.5, color: "var(--sb-ink-soft)" }}>{r.role} · {r.context}</div>
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
+      {orderedBodySections}
 
       {/* Single-Source One-Time Credit Packs Pricing */}
       <section className="sb-section sb-section-alt">

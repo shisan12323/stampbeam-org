@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { CONTACT_EMAIL, SITE_NAME } from "@/lib/site";
+import { EU_LOCALIZED_STAMPS } from "@/lib/eu-localized-stamps";
 import { getLocaleDict, NON_EN_LOCALES, type Locale } from "@/lib/i18n";
+import { CONTACT_EMAIL, SITE_NAME } from "@/lib/site";
 
 export function SiteFooter({ locale = "en" }: { locale?: Locale }) {
   const dict = getLocaleDict(locale);
@@ -52,8 +53,8 @@ export function SiteFooter({ locale = "en" }: { locale?: Locale }) {
           </div>
 
           <div>
-            <h3 className="sb-footer-title">Languages</h3>
-            <ul className="sb-footer-list">
+            <h3 className="sb-footer-title">Languages (13)</h3>
+            <ul className="sb-footer-list" style={{ gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "8px 14px" }}>
               <li>
                 <Link href="/">English (EN)</Link>
               </li>
@@ -66,10 +67,10 @@ export function SiteFooter({ locale = "en" }: { locale?: Locale }) {
           </div>
 
           <div>
-            <h3 className="sb-footer-title">Company & Legal</h3>
+            <h3 className="sb-footer-title">Company &amp; Legal</h3>
             <ul className="sb-footer-list">
               <li>
-                <Link href="/pricing">Credit Packs & Pricing</Link>
+                <Link href="/pricing">Credit Packs &amp; Pricing</Link>
               </li>
               <li>
                 <Link href="/about">About StampBeam</Link>
@@ -93,9 +94,22 @@ export function SiteFooter({ locale = "en" }: { locale?: Locale }) {
           </div>
         </div>
 
+        <div className="sb-footer-eu-strip">
+          <h3 className="sb-footer-title" style={{ marginBottom: 4 }}>
+            Europe &amp; Nordic Company Stamps
+          </h3>
+          <div className="sb-footer-eu-links">
+            {EU_LOCALIZED_STAMPS.map((item) => (
+              <Link key={`${item.locale}-${item.slug}`} href={`/${item.locale}/${item.slug}`}>
+                {item.shortNavLabel}
+              </Link>
+            ))}
+          </div>
+        </div>
+
         <div className="sb-footer-bottom">
           <span>© 2026 {SITE_NAME} (stampbeam.org). All rights reserved.</span>
-          <span>Browser-local HTML5 Canvas & Vector SVG Stamp Studio</span>
+          <span>Browser-local HTML5 Canvas &amp; Vector SVG Stamp Studio</span>
         </div>
       </div>
     </footer>

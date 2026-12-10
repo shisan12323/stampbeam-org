@@ -1,9 +1,10 @@
 import type { MetadataRoute } from "next";
+import { EU_LOCALIZED_STAMPS } from "@/lib/eu-localized-stamps";
 import { NON_EN_LOCALES } from "@/lib/i18n";
 import { canonicalUrl } from "@/lib/site";
 import { STAMP_PRESETS } from "@/lib/stamp-presets";
 
-const BUILD_DATE = new Date("2026-12-09T00:00:00.000Z");
+const BUILD_DATE = new Date("2026-12-10T00:00:00.000Z");
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticPages = [
@@ -25,6 +26,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.9,
   }));
 
+  const euLocalizedInnerPages = EU_LOCALIZED_STAMPS.map((item) => ({
+    url: canonicalUrl(`/${item.locale}/${item.slug}`),
+    lastModified: BUILD_DATE,
+    changeFrequency: "weekly" as const,
+    priority: 0.9,
+  }));
+
   const presetPages = STAMP_PRESETS.map((preset) => ({
     url: canonicalUrl(`/stamps/${preset.slug}`),
     lastModified: BUILD_DATE,
@@ -40,6 +48,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: p.priority,
     })),
     ...localePages,
+    ...euLocalizedInnerPages,
     ...presetPages,
   ];
 }

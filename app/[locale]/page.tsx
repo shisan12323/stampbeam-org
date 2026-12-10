@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArrowRight } from "lucide-react";
 import { StampStudio } from "@/components/StampStudio";
+import { getEuLocalizedStampByLocale } from "@/lib/eu-localized-stamps";
 import { getLocaleDict, NON_EN_LOCALES, type Locale } from "@/lib/i18n";
 import { canonicalUrl } from "@/lib/site";
 import { getPresetBySlug, STAMP_PRESETS } from "@/lib/stamp-presets";
@@ -13,8 +15,15 @@ export function generateStaticParams() {
 const LOCALE_DEFAULT_PRESET: Record<Exclude<Locale, "en">, string> = {
   de: "german-firmenstempel-ust-idnr",
   fr: "french-tampon-entreprise-siret",
-  ja: "japanese-hanko-maker",
   es: "spanish-sello-empresa-cif",
+  pl: "round-company-seal-generator",
+  nl: "round-company-seal-generator",
+  it: "round-company-seal-generator",
+  sv: "round-company-seal-generator",
+  nb: "round-company-seal-generator",
+  da: "round-company-seal-generator",
+  fi: "round-company-seal-generator",
+  ja: "japanese-hanko-maker",
   pt: "brazil-carimbo-cnpj-online",
 };
 
@@ -34,6 +43,7 @@ export async function generateMetadata({
     alternates: {
       canonical: canonicalUrl(`/${locale}`),
       languages: {
+        "x-default": canonicalUrl("/"),
         en: canonicalUrl("/"),
         ...Object.fromEntries(NON_EN_LOCALES.map((loc) => [loc, canonicalUrl(`/${loc}`)])),
       },
@@ -64,7 +74,11 @@ export default async function LocalizedHomePage({
   }
   const loc = locale as Exclude<Locale, "en">;
   const dict = getLocaleDict(loc);
+  const euPage = getEuLocalizedStampByLocale(loc);
   const featuredPreset = getPresetBySlug(LOCALE_DEFAULT_PRESET[loc]);
+  const studioConfig = euPage?.config ?? featuredPreset?.config;
+  const studioSlug = euPage ? `${euPage.locale}-${euPage.slug}` : featuredPreset?.slug;
+  const studioTitle = euPage ? euPage.h1 : featuredPreset?.coreKeyword;
 
   return (
     <>
@@ -73,10 +87,22 @@ export default async function LocalizedHomePage({
           <div className="sb-badge">{dict.heroBadge}</div>
           <h1 className="sb-h1">{dict.heroTitle}</h1>
           <p className="sb-lead">{dict.heroSubtitle}</p>
+          {euPage && (
+            <div style={{ marginBottom: 18 }}>
+              <Link
+                href={`/${euPage.locale}/${euPage.slug}`}
+                className="sb-btn sb-btn-secondary"
+                style={{ minHeight: 40, fontSize: 13.5 }}
+              >
+                <span>{euPage.h1}</span>
+                <ArrowRight size={14} aria-hidden="true" />
+              </Link>
+            </div>
+          )}
           <StampStudio
-            initialConfig={featuredPreset?.config}
-            presetSlug={featuredPreset?.slug}
-            presetTitle={featuredPreset?.coreKeyword}
+            initialConfig={studioConfig}
+            presetSlug={studioSlug}
+            presetTitle={studioTitle}
           />
         </div>
       </section>
@@ -115,7 +141,19 @@ export default async function LocalizedHomePage({
           <h2 className="sb-h2">{dict.sectionTemplatesTitle}</h2>
           <p className="sb-lead">{dict.sectionTemplatesSub}</p>
           <div className="sb-grid-4">
-            {STAMP_PRESETS.slice(0, 12).map((preset) => (
+            {euPage && (
+              <Link
+                href={`/${euPage.locale}/${euPage.slug}`}
+                className="sb-card sb-card-link"
+                style={{ borderColor: "rgba(185, 28, 28, 0.35)" }}
+              >
+                <span className="sb-tag">{euPage.countryBadge}</span>
+                <h3 className="sb-h3" style={{ marginTop: 8 }}>
+                  {euPage.breadcrumbs.current}
+                </h3>
+              </Link>
+            )}
+            {STAMP_PRESETS.slice(0, euPage ? 11 : 12).map((preset) => (
               <Link
                 key={preset.slug}
                 href={`/stamps/${preset.slug}`}

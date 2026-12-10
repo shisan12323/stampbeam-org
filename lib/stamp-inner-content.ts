@@ -34,7 +34,7 @@ export interface InnerReviewItem {
 }
 
 export interface StampRichInnerContent {
-  layoutVariant: 0 | 1 | 2;
+  layoutVariant: 0 | 1 | 2 | 3 | 4;
   trustBadges: [string, string, string, string];
   whyHeading: string;
   whyLead: string;
@@ -394,7 +394,7 @@ export function getStampRichContent(preset: StampPreset, index: number): StampRi
   const sub2 = preset.subKeywords[1] || "vector SVG seal";
   const sub3 = preset.subKeywords[2] || "print-ready PDF stamp";
   const profile = CATEGORY_PROFILES[preset.category];
-  const layoutVariant = (index % 3) as 0 | 1 | 2;
+  const layoutVariant = (index % 5) as 0 | 1 | 2 | 3 | 4;
   const shapeLabel =
     preset.config.shape === "kakuin"
       ? "Square 3×3 Grid (Kakuin)"

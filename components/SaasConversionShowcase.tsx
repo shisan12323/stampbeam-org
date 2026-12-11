@@ -1,143 +1,178 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, CheckCircle2, FileCode, Lock, ShieldCheck, Sparkles, X } from "lucide-react";
-
-const DEMO_STEPS = [
-  {
-    step: "01",
-    title: "Customize Ring Text, Kanji, Color & Tilt",
-    badge: "6 Geometry Engines",
-    previewTitle: "Real-Time Canvas & SVG Vector Studio",
-    lines: ["Circular · Oval · Rect/Date · Hanko 丸印 · Kakuin 角印", "Authentic Vermilion, Cobalt, Sumi & Custom Hex Inks", "Deterministic Micro-Distressed Ink Texture (0–100%)"],
-  },
-  {
-    step: "02",
-    title: "Preview Transparent Proof Before Buying",
-    badge: "0 Bytes Uploaded",
-    previewTitle: "Browser-Local Proofing · Zero Account Needed",
-    lines: ["✓ Inspect Exact Curved Typography & Ring Spacing", "✓ Download Free Watermarked Draft PNG Anytime", "✓ Your Seal Settings Auto-Save Across Checkout"],
-  },
-  {
-    step: "03",
-    title: "Unlock 600 DPI PNG, Laser SVG & PDF Stamping",
-    badge: "One-Time From $19",
-    previewTitle: "Contract, Print & Engraving Deliverables",
-    lines: ["✓ Clean 300/600 DPI Alpha-Transparent PNG", "✓ Mathematical Vector SVG for Rubber Laser Shops", "✓ Stamp Existing Contract PDFs Locally in 1 Click"],
-  },
-];
+import Link from "next/link";
+import { ArrowRight, Check, Play, ShieldCheck, Star, X } from "lucide-react";
 
 export function SaasConversionShowcase() {
-  const [active, setActive] = useState(0);
+  const [ratingStats, setRatingStats] = useState<{ count: number; average: number; showBadge: boolean } | null>(null);
+  const [selectedStar, setSelectedStar] = useState(0);
+  const [comment, setComment] = useState("");
+  const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
-    const id = window.setInterval(() => {
-      setActive((prev) => (prev + 1) % DEMO_STEPS.length);
-    }, 3600);
-    return () => window.clearInterval(id);
+    void fetch("/api/feedback", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { count?: number; average?: number; showBadge?: boolean } | null) => {
+        if (d && typeof d.count === "number") {
+          setRatingStats({ count: d.count, average: Number(d.average || 0), showBadge: Boolean(d.showBadge) });
+        }
+      })
+      .catch(() => undefined);
   }, []);
 
-  const current = DEMO_STEPS[active];
+  const submitRating = async () => {
+    if (selectedStar < 1) return;
+    try {
+      const res = await fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ rating: selectedStar, comment, pagePath: window.location.pathname }),
+      });
+      if (res.ok) {
+        setSubmitted(true);
+      }
+    } catch {
+      // Ignore network hiccup
+    }
+  };
 
   return (
-    <section className="sb-section" style={{ paddingTop: 28, paddingBottom: 28 }} aria-label="Stamp workflow and buyout comparison">
-      <div className="sb-container sb-cro-band">
-        <div className="sb-trust-strip">
-          <div className="sb-trust-item">
-            <FileCode size={15} color="#c42b23" aria-hidden="true" />
-            <span><strong>True 600 DPI PNG &amp; Vector SVG</strong> — Laser Ready</span>
+    <section className="sb-cro-band" aria-label="Live product walkthrough and value comparison">
+      <div className="sb-trust-strip">
+        <div className="sb-trust-item">
+          <ShieldCheck size={15} color="#c42b23" aria-hidden="true" />
+          <span><strong>600 DPI + Laser SVG</strong> — True Alpha Transparency</span>
+        </div>
+        <div className="sb-trust-item">
+          <ShieldCheck size={15} color="#c42b23" aria-hidden="true" />
+          <span><strong>7-Day Guarantee</strong> — 100% Money-Back Protection</span>
+        </div>
+        <div className="sb-trust-item">
+          <ShieldCheck size={15} color="#c42b23" aria-hidden="true" />
+          <span><strong>0 Bytes Uploaded</strong> — Local HTML5 Canvas Engine</span>
+        </div>
+        <div className="sb-trust-item">
+          <ShieldCheck size={15} color="#c42b23" aria-hidden="true" />
+          <span><strong>One-Time From $19</strong> — 15 Seals · Commercial Rights</span>
+        </div>
+      </div>
+
+      <div className="sb-cro-grid">
+        {/* Left: Real Recorded Looping Product Walkthrough */}
+        <div className="sb-demo-card">
+          <div className="sb-demo-head">
+            <span className="beh-live-pill"><Play size={11} aria-hidden="true" /> Live Product Demo (No Signup Needed)</span>
+            <span style={{ fontSize: 12, color: "#64748b", fontWeight: 600 }}>Free Draft → $19 Clean Unlock</span>
           </div>
-          <div className="sb-trust-item">
-            <Lock size={15} color="#166534" aria-hidden="true" />
-            <span><strong>0 Bytes Uploaded</strong> — Local PDF Contract Stamping</span>
-          </div>
-          <div className="sb-trust-item">
-            <ShieldCheck size={15} color="#c42b23" aria-hidden="true" />
-            <span><strong>7-Day Money-Back Guarantee</strong> — Zero Risk</span>
-          </div>
-          <div className="sb-trust-item">
-            <Sparkles size={15} color="#166534" aria-hidden="true" />
-            <span><strong>$19 One-Time (15 Seals)</strong> — No Monthly Fee</span>
+          <figure className="beh-demo-video-frame" style={{ margin: "10px 0 12px" }}>
+            <img
+              src="/demo/walkthrough.webp"
+              alt="Live 3-Step Walkthrough · Customize Seal & Ink → Check Alpha Canvas → 600 DPI PNG & SVG"
+              width={880}
+              height={564}
+              loading="lazy"
+            />
+            <figcaption className="beh-demo-caption">Live 3-Step Walkthrough · Customize Seal & Ink → Check Alpha Canvas → 600 DPI PNG & SVG</figcaption>
+          </figure>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
+            <span style={{ fontSize: 12.5, color: "#475569", fontWeight: 600 }}>
+              Try the live workbench above free, or grab permanent one-time credits:
+            </span>
+            <Link href="/pricing" className="beh-inline-cta">
+              <span>See $19 One-Time Packs</span>
+              <ArrowRight size={14} aria-hidden="true" />
+            </Link>
           </div>
         </div>
 
-        <div className="sb-cro-grid">
-          <div className="sb-demo-card">
-            <div className="sb-demo-head">
-              <span className="sb-tag">Interactive 3-Step Studio</span>
-              <span style={{ fontSize: 12, color: "#64748b", fontWeight: 600 }}>Free Draft Proof → Clean 600 DPI Kit</span>
+        {/* Right: One-Time Buyout vs. Monthly Competitor Comparison */}
+        <div className="sb-compare-card">
+          <div className="sb-demo-head">
+            <span className="beh-save-pill">Why Teams Switch to One-Time</span>
+            <span style={{ fontSize: 12, color: "#047857", fontWeight: 800 }}>Instant · No Shipping Wait</span>
+          </div>
+          <h3 style={{ margin: "8px 0 12px", fontSize: "1.12rem", fontWeight: 800 }}>
+            StampBeam One-Time Pack vs. Physical Shops & Monthly Apps
+          </h3>
+          <div className="sb-compare-table">
+            <div className="sb-compare-row sb-compare-header">
+              <span>Feature</span>
+              <span>StampBeam ($19 Once)</span>
+              <span>Physical Stamp / Monthly Apps</span>
             </div>
-            <div className="sb-demo-tabs" role="tablist">
-              {DEMO_STEPS.map((s, idx) => (
+            <div className="sb-compare-row">
+              <span>Delivery & Cost</span>
+              <span className="sb-ok"><Check size={14} aria-hidden="true" /> Instant download · $19 for 15 seals</span>
+              <span className="sb-no"><X size={14} aria-hidden="true" /> $35–$65 per physical stamp + days</span>
+            </div>
+            <div className="sb-compare-row">
+              <span>Formats Included</span>
+              <span className="sb-ok"><Check size={14} aria-hidden="true" /> 600 DPI PNG + Vector SVG + PDF Stamp</span>
+              <span className="sb-no"><X size={14} aria-hidden="true" /> Extra upsells per file format</span>
+            </div>
+            <div className="sb-compare-row">
+              <span>Privacy & Security</span>
+              <span className="sb-ok"><Check size={14} aria-hidden="true" /> 100% browser-local canvas rendering</span>
+              <span className="sb-no"><X size={14} aria-hidden="true" /> Server upload & watermarks</span>
+            </div>
+            <div className="sb-compare-row">
+              <span>Renewal Risk</span>
+              <span className="sb-ok"><Check size={14} aria-hidden="true" /> Permanent one-time buyout</span>
+              <span className="sb-no"><X size={14} aria-hidden="true" /> Auto-renewing monthly billing</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Honest Verified Exporter Feedback Strip (Zero Fake Stars — Only Displays Score After Real Ratings) */}
+      <div className="beh-rating-bar">
+        <div className="beh-rating-info">
+          <ShieldCheck size={16} color="#047857" aria-hidden="true" />
+          {ratingStats?.showBadge ? (
+            <span>
+              <strong>{ratingStats.average} / 5.0</strong> from <strong>{ratingStats.count}</strong> verified user ratings · 7-Day 100% Refund Guarantee
+            </span>
+          ) : (
+            <span>
+              <strong>Transparent Verified Feedback</strong> — Rate your export accuracy after trying the studio (zero fabricated reviews).
+            </span>
+          )}
+        </div>
+        {submitted ? (
+          <span className="beh-rating-thanks">✓ Thank you! Your verified rating has been recorded.</span>
+        ) : (
+          <div className="beh-rating-controls">
+            <div className="beh-stars" role="radiogroup" aria-label="Rate your experience from 1 to 5 stars">
+              {[1, 2, 3, 4, 5].map((star) => (
                 <button
-                  key={s.step}
+                  key={star}
                   type="button"
-                  role="tab"
-                  aria-selected={active === idx}
-                  className={`sb-demo-tab ${active === idx ? "sb-demo-tab-active" : ""}`}
-                  onClick={() => setActive(idx)}
+                  aria-label={`Rate ${star} out of 5`}
+                  className={`beh-star-btn ${selectedStar >= star ? "beh-star-on" : ""}`}
+                  onClick={() => setSelectedStar(star)}
                 >
-                  <span className="sb-demo-num">{s.step}</span>
-                  <span>{s.title}</span>
+                  <Star size={15} fill={selectedStar >= star ? "#f59e0b" : "none"} color={selectedStar >= star ? "#f59e0b" : "#94a3b8"} />
                 </button>
               ))}
             </div>
-            <div className="sb-demo-screen">
-              <div className="sb-demo-screen-bar">
-                <span className="sb-demo-dot" />
-                <span className="sb-demo-dot" />
-                <span className="sb-demo-dot" />
-                <span style={{ marginLeft: 8, fontSize: 12, fontWeight: 700, color: "#f8fafc" }}>{current.previewTitle}</span>
-                <span className="sb-demo-pill">{current.badge}</span>
-              </div>
-              <div className="sb-demo-lines">
-                {current.lines.map((line) => (
-                  <div key={line} className="sb-demo-line">
-                    <CheckCircle2 size={14} color="#f87171" aria-hidden="true" style={{ flexShrink: 0 }} />
-                    <span>{line}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
+            {selectedStar > 0 && (
+              <>
+                <input
+                  type="text"
+                  value={comment}
+                  onChange={(e) => setComment(e.target.value)}
+                  placeholder="Optional 1-line note..."
+                  className="beh-rating-input"
+                  maxLength={180}
+                />
+                <button type="button" className="beh-rating-submit" onClick={() => void submitRating()}>
+                  Submit
+                </button>
+              </>
+            )}
           </div>
-
-          <div className="sb-compare-card">
-            <div className="sb-demo-head">
-              <span className="sb-tag" style={{ background: "#dcfce7", color: "#166534", borderColor: "#bbf7d0" }}>One-Time Ownership</span>
-              <span style={{ fontSize: 12, color: "#166534", fontWeight: 700 }}>Beats $25–$45/stamp shops</span>
-            </div>
-            <h3 className="sb-h3" style={{ margin: "6px 0 12px" }}>
-              StampBeam ($19 Once) vs. Single-Use Stamp Shops &amp; Monthly Apps
-            </h3>
-            <div className="sb-compare-table">
-              <div className="sb-compare-row sb-compare-header">
-                <span>Feature</span>
-                <span>StampBeam ($19 Once)</span>
-                <span>Typical Online Makers</span>
-              </div>
-              <div className="sb-compare-row">
-                <span>Total Cost</span>
-                <span className="sb-ok"><Check size={14} aria-hidden="true" /> 15 clean seals for $19</span>
-                <span className="sb-no"><X size={14} aria-hidden="true" /> $10–$29 per single SVG</span>
-              </div>
-              <div className="sb-compare-row">
-                <span>PDF Contract Stamping</span>
-                <span className="sb-ok"><Check size={14} aria-hidden="true" /> Built-in local pdf-lib</span>
-                <span className="sb-no"><X size={14} aria-hidden="true" /> Extra $15/mo PDF editor</span>
-              </div>
-              <div className="sb-compare-row">
-                <span>Global Seal Standards</span>
-                <span className="sb-ok"><Check size={14} aria-hidden="true" /> Hanko, EU, Notary, eIDAS</span>
-                <span className="sb-no"><X size={14} aria-hidden="true" /> Basic circles only</span>
-              </div>
-              <div className="sb-compare-row">
-                <span>Billing Lock-In</span>
-                <span className="sb-ok"><Check size={14} aria-hidden="true" /> Zero subscription ever</span>
-                <span className="sb-no"><X size={14} aria-hidden="true" /> Auto-renewing plan</span>
-              </div>
-            </div>
-          </div>
-        </div>
+        )}
       </div>
     </section>
   );

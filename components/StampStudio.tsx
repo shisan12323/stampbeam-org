@@ -99,8 +99,20 @@ export function StampStudio({ initialConfig, presetSlug, presetTitle, locale = "
   const [busy, setBusy] = useState<string | null>(null);
   const [paywallOpen, setPaywallOpen] = useState(false);
   const [paywallLabel, setPaywallLabel] = useState("Clean 600 DPI PNG, Vector SVG & PDF Stamping");
+  const [paywallPreviewSrc, setPaywallPreviewSrc] = useState<string | null>(null);
   const draftKey = `sb_draft_${presetSlug || "home"}`;
   const hydratedRef = useRef(false);
+
+  useEffect(() => {
+    if (!paywallOpen) return;
+    try {
+      const off = document.createElement("canvas");
+      renderStampToCanvas(off, config, { sizePx: 360, logoImage: logoImg, watermark: true });
+      setPaywallPreviewSrc(off.toDataURL("image/png"));
+    } catch {
+      setPaywallPreviewSrc(null);
+    }
+  }, [paywallOpen, config, logoImg]);
 
   useEffect(() => {
     const saved = loadDraftState<Partial<StampConfig>>(draftKey);
@@ -539,7 +551,7 @@ export function StampStudio({ initialConfig, presetSlug, presetTitle, locale = "
             disabled={busy !== null}
           >
             <Download size={16} aria-hidden="true" />
-            <span>{uiText.freePng}</span>
+            <span>Draft PNG (Watermarked)</span>
           </button>
 
           <button
@@ -549,7 +561,7 @@ export function StampStudio({ initialConfig, presetSlug, presetTitle, locale = "
             disabled={busy !== null}
           >
             <Sparkles size={16} aria-hidden="true" />
-            <span>{busy === "png" ? "Rendering..." : `${uiText.proPng} (${config.dpi} DPI)`}</span>
+            <span>{busy === "png" ? "Rendering..." : `Clean ${config.dpi} DPI PNG (1 Credit)`}</span>
           </button>
 
           <button
@@ -1054,6 +1066,17 @@ export function StampStudio({ initialConfig, presetSlug, presetTitle, locale = "
         open={paywallOpen}
         onClose={() => setPaywallOpen(false)}
         deliverableLabel={paywallLabel}
+        previewImageSrc={paywallPreviewSrc}
+        previewSummary={{
+          badge: `${config.shape.toUpperCase()} · ${config.dpi} DPI ALPHA + VECTOR SVG`,
+          headline: presetTitle || config.topText || config.centerLine1 || "Custom Digital Seal",
+          lines: [
+            `✓ Top/Header: ${config.topText || config.centerLine1 || "Configured"}`,
+            `✓ Output: Clean ${config.dpi} DPI PNG + CO2 Laser SVG + Print PDF`,
+            "✓ True Transparent Background (Zero White Box)",
+          ],
+          watermarkText: "WATERMARK REMOVED ON UNLOCK",
+        }}
         onFallbackDraft={handleFreePng}
         fallbackDraftLabel="Download Free Watermarked Draft PNG First"
       />

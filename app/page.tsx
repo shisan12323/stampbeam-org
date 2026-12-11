@@ -105,14 +105,25 @@ export default function HomePage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      {/* Above the Fold: Clean Centered Hero + Live Studio */}
-      <section className="sb-hero">
+      {/* Above the Fold: Compact SaaS Hero + Seal Standards Bar + Live Studio */}
+      <section className="sb-hero beh-hero-tight">
         <div className="sb-container">
-          <div style={{ textAlign: "center", maxWidth: 680, margin: "0 auto 28px" }}>
-            <h1 className="sb-h1" style={{ margin: "0 auto 10px" }}>Online Company Stamp &amp; Hanko Maker</h1>
-            <p className="sb-lead" style={{ margin: "0 auto" }}>
-              Design 300/600 DPI transparent PNG, vector SVG, and print-ready PDF seals locally in your browser.
+          <div style={{ textAlign: "center", maxWidth: 780, margin: "0 auto 16px" }}>
+            <div className="beh-hero-pill">
+              <span>⚡ 600 DPI Alpha PNG + Laser Vector SVG · Free Live Studio · One-Time Buyout From $19</span>
+            </div>
+            <h1 className="sb-h1" style={{ margin: "0 auto 8px" }}>Online Company Stamp &amp; Hanko Maker</h1>
+            <p className="sb-lead" style={{ margin: "0 auto 12px" }}>
+              Design print-grade transparent PNG, CO2 laser SVG, and direct PDF seals in 60 seconds — 100% private in your browser.
             </p>
+            <div className="beh-eco-strip" aria-label="Supported seal formats and jurisdictions">
+              <span>600 DPI Alpha PNG</span>
+              <span>CO2 Laser SVG</span>
+              <span>Direct PDF Stamping</span>
+              <span>US Notary &amp; LLC</span>
+              <span>EU Tax &amp; Japan Hanko</span>
+              <span>7-Day 100% Guarantee</span>
+            </div>
           </div>
           <StampStudio />
         </div>

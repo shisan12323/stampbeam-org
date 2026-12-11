@@ -20,6 +20,7 @@ export async function POST(request: Request) {
     const body = (await request.json()) as {
       packId?: string;
       returnTo?: string;
+      customerEmail?: string;
       attribution?: Record<string, string>;
     };
     const pack = getPackById(body.packId || "");
@@ -102,7 +103,12 @@ export async function POST(request: Request) {
         amountCents: pack.amountCents,
         currency: "USD",
         merchantReference: orderId,
-        customerEmail: user.isGuest ? undefined : user.email,
+        customerEmail:
+          body.customerEmail && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(body.customerEmail.trim())
+            ? body.customerEmail.trim().toLowerCase().slice(0, 160)
+            : user.isGuest
+            ? undefined
+            : user.email,
         successUrl: `${originUrl}${safeReturn}?checkout=success&order=${orderId}`,
         cancelUrl: `${originUrl}${safeReturn}?checkout=cancelled`,
         metadata,

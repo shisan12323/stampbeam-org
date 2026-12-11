@@ -62,7 +62,7 @@ export function AuthClient() {
           className={`sb-pill-btn ${mode === "register" ? "sb-pill-btn-active" : ""}`}
           onClick={() => setMode("register")}
         >
-          Create Account (+2 Free Credits)
+          Create Free Account
         </button>
         <button
           type="button"
@@ -129,7 +129,7 @@ export function AuthClient() {
             {busy
               ? "Please wait..."
               : mode === "register"
-                ? "Create Free Account (2 Credits)"
+                ? "Create Free Account"
                 : "Sign In to StampBeam"}
           </span>
         </button>
@@ -154,7 +154,7 @@ export function AuthClient() {
           onClick={handleGuest}
         >
           <Sparkles size={16} />
-          <span>Continue as Instant Guest (2 Free Credits)</span>
+          <span>Continue as Instant Guest</span>
         </button>
       </div>
     </div>

@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PricingClient } from "@/components/PricingClient";
+import { SaasConversionShowcase } from "@/components/SaasConversionShowcase";
 import { canonicalUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Pricing & One-Time Credit Packs | StampBeam",
   description:
-    "Simple one-time credit packs for 300/600 DPI transparent PNG, Vector SVG, and Print-Ready PDF stamp exports. Zero subscriptions. Credits never expire.",
+    "Simple one-time credit packs from $19 for 300/600 DPI clean transparent PNG, Vector SVG, Print-Ready PDF, and PDF contract stamping. Zero subscriptions. 7-day money-back guarantee.",
   alternates: { canonical: canonicalUrl("/pricing") },
   openGraph: {
     title: "Pricing & One-Time Credit Packs | StampBeam",
     description:
-      "Starter ($9 / 30 credits), Business ($24 / 100 credits), and Studio ($59 / 300 credits). One-time payment, credits never expire.",
+      "Starter ($19 / 15 seals), Business ($39 / 60 seals), and Studio ($79 / 250 seals). One-time payment, credits never expire.",
     url: canonicalUrl("/pricing"),
     images: [{ url: "/og/pricing.png", width: 1200, height: 630, alt: "StampBeam Credit Packs" }],
   },
@@ -23,14 +24,15 @@ export const metadata: Metadata = {
 
 export default function PricingPage() {
   return (
+    <>
     <section className="sb-section">
       <div className="sb-container">
-        <div className="sb-badge">No Subscriptions • Credits Never Expire</div>
+        <div className="sb-badge">One-Time Buyout • Zero Subscriptions • 7-Day Money-Back Guarantee</div>
         <h1 className="sb-h1">Transparent One-Time Credit Packs</h1>
         <p className="sb-lead">
-          Every new StampBeam account starts with 2 free trial credits. Free 150 DPI transparent
-          PNG downloads are always unlimited. Purchase a one-time credit pack whenever you need 300/600
-          DPI clean PNGs, mathematical Vector SVG, or print-ready PDF sheets.
+          Design unlimited stamps and download watermarked draft previews 100% free. Unlock clean 300/600 DPI
+          transparent PNGs, laser-ready Vector SVG, print PDFs, and direct PDF contract stamping with a permanent
+          one-time credit pack.
         </p>
 
         <PricingClient />
@@ -69,5 +71,7 @@ export default function PricingPage() {
         </div>
       </div>
     </section>
+    <SaasConversionShowcase />
+    </>
   );
 }

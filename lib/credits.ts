@@ -1,66 +1,55 @@
 import { getD1, getMemoryStore, type FallbackOrder } from "@/lib/d1";
+import { CREDIT_PACKS, getPackById, type CreditPack } from "@/lib/credit-packs";
 
-export interface CreditPack {
-  id: "starter" | "business" | "studio";
-  name: string;
-  priceUsd: number;
+export { CREDIT_PACKS, getPackById, type CreditPack };
+
+export function sanitizeReturnPath(raw?: string): string {
+  if (!raw || typeof raw !== "string") return "/pricing";
+  const cleaned = raw.trim().split("?")[0].split("#")[0];
+  if (!/^\/[a-zA-Z0-9/_-]{0,160}$/.test(cleaned) || cleaned.startsWith("//")) return "/pricing";
+  return cleaned || "/pricing";
+}
+
+export async function getOrderStatusForUser(orderId: string, userId: string): Promise<{
+  found: boolean;
+  paid: boolean;
+  status: string;
   amountCents: number;
+  packId: string;
   credits: number;
-  perExportLabel: string;
-  badge?: string;
-  features: string[];
+}> {
+  const db = await getD1();
+  if (db) {
+    const row = await db
+      .prepare("SELECT id, user_id, pack_id, credits, amount_cents, status FROM orders WHERE id = ?")
+      .bind(orderId)
+      .first<{ id: string; user_id: string; pack_id: string; credits: number; amount_cents: number; status: string }>();
+    if (!row || row.user_id !== userId) {
+      return { found: false, paid: false, status: "not_found", amountCents: 0, packId: "", credits: 0 };
+    }
+    return {
+      found: true,
+      paid: row.status === "paid",
+      status: row.status,
+      amountCents: Number(row.amount_cents || 0),
+      packId: row.pack_id || "",
+      credits: Number(row.credits || 0),
+    };
+  }
+  const order = getMemoryStore().orders.get(orderId);
+  if (!order || order.user_id !== userId) {
+    return { found: false, paid: false, status: "not_found", amountCents: 0, packId: "", credits: 0 };
+  }
+  return {
+    found: true,
+    paid: order.status === "paid",
+    status: order.status,
+    amountCents: Number(order.amount_cents || 0),
+    packId: order.pack_id || "",
+    credits: Number(order.credits || 0),
+  };
 }
 
-export const CREDIT_PACKS: CreditPack[] = [
-  {
-    id: "starter",
-    name: "Starter Pack",
-    priceUsd: 9,
-    amountCents: 900,
-    credits: 30,
-    perExportLabel: "$0.30 / export",
-    features: [
-      "30 credits that never expire",
-      "300 DPI & 600 DPI transparent PNG",
-      "Crisp Vector SVG & Print-Ready PDF",
-      "Cloud library archive for saved seals",
-    ],
-  },
-  {
-    id: "business",
-    name: "Business Pack",
-    priceUsd: 24,
-    amountCents: 2400,
-    credits: 100,
-    perExportLabel: "$0.24 / export",
-    badge: "Most Popular",
-    features: [
-      "100 credits that never expire",
-      "Full commercial usage rights",
-      "Custom logo & emblem stamp exports",
-      "Priority cloud archive across teams",
-    ],
-  },
-  {
-    id: "studio",
-    name: "Studio Pack",
-    priceUsd: 59,
-    amountCents: 5900,
-    credits: 300,
-    perExportLabel: "$0.19 / export",
-    badge: "Best Value",
-    features: [
-      "300 credits that never expire",
-      "Built for agencies, notaries & print shops",
-      "Unlimited cloud stamp revisions",
-      "Direct 600 DPI laser-engraving vector SVG",
-    ],
-  },
-];
-
-export function getPackById(packId: string): CreditPack | undefined {
-  return CREDIT_PACKS.find((p) => p.id === packId);
-}
 
 export async function deductUserCredits(
   userId: string,

@@ -635,10 +635,16 @@ export function renderStampToCanvas(
 
   if (options?.watermark) {
     ctx.save();
-    ctx.fillStyle = "rgba(27, 26, 24, 0.14)";
-    ctx.font = `700 ${16 * scale}px ${getFontFamily("sans")}`;
-    ctx.textAlign = "right";
-    ctx.fillText("STAMPBEAM.ORG", width - 16 * scale, height - 14 * scale);
+    ctx.translate(cx, cy);
+    ctx.rotate(-0.38);
+    ctx.fillStyle = "rgba(185, 28, 28, 0.28)";
+    ctx.font = `900 ${Math.round(44 * scale)}px ${getFontFamily("sans")}`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("STAMPBEAM DRAFT", 0, 0);
+    ctx.fillStyle = "rgba(27, 26, 24, 0.22)";
+    ctx.font = `700 ${Math.round(18 * scale)}px ${getFontFamily("sans")}`;
+    ctx.fillText("UNLOCK CLEAN 600 DPI AT STAMPBEAM.ORG", 0, 42 * scale);
     ctx.restore();
   }
 }
@@ -668,6 +674,11 @@ export function renderStampToSvg(config: StampConfig): string {
   const color = escapeXml(config.inkColor || "#c42b23");
   const fontFamily = escapeXml(getFontFamily(config.fontStyle));
   const dashAttr = config.borderStyle === "dashed" ? ' stroke-dasharray="10 8"' : "";
+  const safeRotation = Number.isFinite(Number(config.rotation)) ? Number(config.rotation) : 0;
+  const safeLogoUrl =
+    config.logoDataUrl && /^data:image\/(png|jpeg|jpg|webp|gif|svg\+xml);base64,/i.test(config.logoDataUrl)
+      ? config.logoDataUrl
+      : null;
 
   let body = "";
 
@@ -681,8 +692,8 @@ export function renderStampToSvg(config: StampConfig): string {
       l.trim()
     );
     let centerSvg = "";
-    if (config.logoDataUrl) {
-      const safeLogo = escapeXml(config.logoDataUrl);
+    if (safeLogoUrl) {
+      const safeLogo = escapeXml(safeLogoUrl);
       centerSvg = `<clipPath id="sb-logo-clip"><circle cx="${cx}" cy="${cy - 16}" r="48" /></clipPath>
     <image href="${safeLogo}" x="${cx - 48}" y="${cy - 64}" width="96" height="96" preserveAspectRatio="xMidYMid slice" clip-path="url(#sb-logo-clip)" />
     ${config.centerLine1.trim() ? `<text x="${cx}" y="${cy + 62}" text-anchor="middle" dominant-baseline="central" font-family="${fontFamily}" font-weight="700" font-size="24" fill="${color}">${escapeXml(config.centerLine1.trim())}</text>` : ""}`;
@@ -844,11 +855,11 @@ export function renderStampToSvg(config: StampConfig): string {
       config.centerLine3.trim(),
       config.bottomText.trim(),
     ].filter(Boolean);
-    const hasLogo = Boolean(config.logoDataUrl);
+    const hasLogo = Boolean(safeLogoUrl);
     const textX = hasLogo ? x + 148 : cx;
     const anchor = hasLogo ? "start" : "middle";
     const logoSvg = hasLogo
-      ? `<image href="${escapeXml(config.logoDataUrl || "")}" x="${x + 34}" y="${cy - 46}" width="92" height="92" preserveAspectRatio="xMidYMid meet" />`
+      ? `<image href="${escapeXml(safeLogoUrl || "")}" x="${x + 34}" y="${cy - 46}" width="92" height="92" preserveAspectRatio="xMidYMid meet" />`
       : "";
     body = `
     <rect x="${x}" y="${y}" width="${rw}" height="${rh}" fill="none" stroke="${color}" stroke-width="8" />
@@ -866,7 +877,7 @@ export function renderStampToSvg(config: StampConfig): string {
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">
-  <g transform="rotate(${config.rotation} ${cx} ${cy})">${body}
+  <g transform="rotate(${safeRotation} ${cx} ${cy})">${body}
   </g>
 </svg>`;
 }

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Check, ShieldAlert } from "lucide-react";
 import { StampStudio } from "@/components/StampStudio";
+import { SaasConversionShowcase } from "@/components/SaasConversionShowcase";
 import { CREDIT_PACKS } from "@/lib/credits";
 import { canonicalUrl, SITE_NAME, SITE_URL } from "@/lib/site";
 import { getStampComplianceProfile } from "@/lib/country-seal-compliance";
@@ -840,6 +841,8 @@ export default async function StampPresetPage({
           />
         </div>
       </section>
+
+      <SaasConversionShowcase />
 
       {orderedBodySections}
 

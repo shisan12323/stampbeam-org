@@ -69,8 +69,8 @@ export function LibraryClient() {
       <div className="sb-card" style={{ textAlign: "center", padding: 36 }}>
         <h2 className="sb-h2">Sign In to Access Your Cloud Stamp Archive</h2>
         <p className="sb-lead" style={{ margin: "0 auto 18px" }}>
-          Create an account or start an instant guest session to save editable stamps and receive 10
-          free export credits.
+          Create an account or start an instant guest session to save editable draft seals and manage
+          permanent one-time export credit packs (starting at $19).
         </p>
         <Link href="/auth" className="sb-btn sb-btn-primary">
           Sign In / Instant Guest
@@ -152,7 +152,7 @@ export function LibraryClient() {
                     style={{ flex: 1, fontSize: 14 }}
                   >
                     <Download size={14} />
-                    <span>PNG</span>
+                    <span>Draft PNG</span>
                   </a>
                 )}
                 <button

@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { Check, Coins, Sparkles } from "lucide-react";
-import { CREDIT_PACKS } from "@/lib/credits";
+import { CREDIT_PACKS } from "@/lib/credit-packs";
+import { getAttribution, trackFunnelEvent } from "@/lib/tracking";
 
 export function PricingClient() {
   const [loadingPack, setLoadingPack] = useState<string | null>(null);
@@ -11,6 +12,8 @@ export function PricingClient() {
   const handleBuy = async (packId: string) => {
     setLoadingPack(packId);
     setMessage(null);
+    const chosen = CREDIT_PACKS.find((p) => p.id === packId);
+    trackFunnelEvent("begin_checkout", { pack_id: packId, value: chosen?.priceUsd ?? 19, currency: "USD" });
     try {
       const meRes = await fetch("/api/auth/me");
       const meData = (await meRes.json()) as { user?: { id: string } | null };
@@ -26,7 +29,11 @@ export function PricingClient() {
       const resp = await fetch("/api/credits/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ packId }),
+        body: JSON.stringify({
+          packId,
+          returnTo: window.location.pathname || "/pricing",
+          attribution: getAttribution(),
+        }),
       });
       const data = (await resp.json().catch(() => ({}))) as {
         checkoutUrl?: string;
@@ -39,9 +46,7 @@ export function PricingClient() {
       }
 
       setMessage({
-        text:
-          data.error ||
-          "Checkout is temporarily unavailable. Use your 2 free trial credits or contact support@stampbeam.org.",
+        text: data.error || "Checkout is temporarily unavailable. Please retry or contact support@stampbeam.org.",
         isError: true,
       });
     } finally {

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createGuestUser, getSessionUser, setSessionCookie } from "@/lib/auth";
-import { createOrderRecord, getPackById } from "@/lib/credits";
+import { createOrderRecord, getPackById, sanitizeReturnPath } from "@/lib/credits";
 import { getCfEnv } from "@/lib/d1";
 import { SITE_URL } from "@/lib/site";
 import {
@@ -12,12 +12,16 @@ export async function POST(request: Request) {
   try {
     let user = await getSessionUser();
     if (!user) {
-      const created = await createGuestUser();
+      const created = await createGuestUser(request);
       await setSessionCookie(created.token);
       user = created.user;
     }
 
-    const body = (await request.json()) as { packId?: string };
+    const body = (await request.json()) as {
+      packId?: string;
+      returnTo?: string;
+      attribution?: Record<string, string>;
+    };
     const pack = getPackById(body.packId || "");
     if (!pack) {
       return NextResponse.json({ error: "Invalid credit pack." }, { status: 400 });
@@ -64,12 +68,29 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           error:
-            "Checkout is being finalized for this region. Contact support@stampbeam.org or use your 10 free welcome credits in the studio.",
+            "Checkout is being finalized for this region. Contact support@stampbeam.org for assistance.",
           orderId,
           configured: false,
         },
         { status: 503 }
       );
+    }
+
+    const safeReturn = sanitizeReturnPath(body.returnTo);
+    const metadata: Record<string, string> = {
+      site: "stampbeam.org",
+      orderId,
+      userId: user.id,
+      packId: pack.id,
+      credits: String(pack.credits),
+      return_to: safeReturn,
+    };
+    if (body.attribution) {
+      for (const [k, v] of Object.entries(body.attribution)) {
+        if (v && /^[a-z0-9_]{2,24}$/i.test(k)) {
+          metadata[k] = String(v).slice(0, 120);
+        }
+      }
     }
 
     let session: { sessionId: string; checkoutUrl: string };
@@ -82,15 +103,9 @@ export async function POST(request: Request) {
         currency: "USD",
         merchantReference: orderId,
         customerEmail: user.isGuest ? undefined : user.email,
-        successUrl: `${originUrl}/pricing?checkout=success&order=${orderId}`,
-        cancelUrl: `${originUrl}/pricing?checkout=cancelled`,
-        metadata: {
-          site: "stampbeam.org",
-          orderId,
-          userId: user.id,
-          packId: pack.id,
-          credits: String(pack.credits),
-        },
+        successUrl: `${originUrl}${safeReturn}?checkout=success&order=${orderId}`,
+        cancelUrl: `${originUrl}${safeReturn}?checkout=cancelled`,
+        metadata,
       });
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Unable to create checkout session.";

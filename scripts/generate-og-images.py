@@ -244,12 +244,12 @@ def render_og_card(
 
 STANDARD_PAGES = [
     ("home.png", "Online Stamp Studio", "Digital Seals, Hanko & Rubber Stamps", "Browser-local HTML5 Canvas & Vector SVG studio for global seals.", "circle", "#c42b23", "STAMPBEAM", "EST. 2026 • 600 DPI", 101),
-    ("pricing.png", "One-Time Credit Packs", "Simple Credits That Never Expire", "Starter $9 • Business $24 • Studio $59 — Zero subscriptions.", "rectangle", "#c42b23", "30–300 CREDITS", "ONE-TIME PACKS", 102),
+    ("pricing.png", "One-Time Credit Packs", "Simple Credits That Never Expire", "Starter $19 • Business $39 • Studio $79 — Zero subscriptions.", "rectangle", "#c42b23", "15–250 CREDITS", "ONE-TIME PACKS", 102),
     ("about.png", "About StampBeam", "Editorial Craft Meets Local Privacy", "28 regional seal templates rendered privately in your browser.", "oval", "#1b1a18", "STAMPBEAM", "CRAFT STUDIO", 103),
     ("contact.png", "Direct Support", "Contact the StampBeam Team", "Template requests, print guidance & order support via email.", "rectangle", "#1d4ed8", "SUPPORT", "support@stampbeam.org", 104),
     ("privacy.png", "Privacy Policy", "Browser-Local Rendering by Default", "Your seal text stays on your device unless saved to cloud.", "circle", "#166534", "PRIVACY", "LOCAL FIRST", 105),
     ("terms.png", "Terms of Service", "Clear Commercial Usage Rights", "Full ownership of exported PNG, SVG, and PDF stamp artwork.", "circle", "#1b1a18", "TERMS", "STAMPBEAM.ORG", 106),
-    ("refund-policy.png", "Refund Policy", "14-Day Unused Pack Guarantee", "Try free 150 DPI exports + 10 welcome credits before upgrading.", "rectangle", "#166534", "14-DAY", "REFUND GUARANTEE", 107),
+    ("refund-policy.png", "Refund Policy", "7-Day 100% Money-Back Guarantee", "Preview watermarked drafts free; 7-day full refund guarantee.", "rectangle", "#166534", "7-DAY", "MONEY-BACK GUARANTEE", 107),
     ("cookie-policy.png", "Cookie Policy", "Minimal Essential Session Cookies", "Only sb_session authentication and sb_locale language cookies.", "oval", "#6d28d9", "ESSENTIAL", "ZERO AD TRACKING", 108),
     ("locale-de.png", "Deutsch • Firmenstempel", "Firmenstempel & USt-IdNr. Online", "Rundstempel, GmbH-Stempel und transparente PNG/SVG-Exporte.", "tax-corporate", "#1d4ed8", "GMBH STEMPEL", "UST-IDNR DE318", 109),
     ("locale-fr.png", "Français • Tampon SIRET", "Tampon Entreprise & Cachet Officiel", "SAS/SARL, SIRET, RCS et export PNG transparent 600 DPI.", "tax-corporate", "#1d4ed8", "TAMPON SIRET", "RCS PARIS • TVA", 110),

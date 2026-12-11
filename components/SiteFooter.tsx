@@ -20,11 +20,16 @@ export function SiteFooter({ locale = "en" }: { locale?: Locale }) {
             <p style={{ margin: "0 0 12px", fontSize: 14, color: "#cbc3b6", maxWidth: 300 }}>
               {dict.footerTagline}
             </p>
-            <p style={{ margin: 0, fontSize: 13, color: "#a9a195" }}>
+            <p style={{ margin: "0 0 8px", fontSize: 13, color: "#a9a195" }}>
               Support:{" "}
               <a href={`mailto:${CONTACT_EMAIL}`} style={{ color: "#faf8f4", textDecoration: "underline" }}>
                 {CONTACT_EMAIL}
-              </a>
+              </a>{" "}
+              · 7-Day 100% Money-Back Guarantee
+            </p>
+            <p style={{ margin: 0, fontSize: 11.5, color: "#9ca3af", lineHeight: 1.5, maxWidth: 320 }}>
+              Independent graphic seal design utility. Not affiliated with any government ministry, notary authority,
+              USCIS, or eIDAS trust service provider.
             </p>
           </div>
 

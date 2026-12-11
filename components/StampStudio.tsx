@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { CloudUpload, Download, FileCode, FileText, RotateCcw, Sparkles, Upload } from "lucide-react";
 import { PDFDocument } from "pdf-lib";
+import { PaywallModal } from "@/components/PaywallModal";
+import { loadDraftState, saveDraftState, trackFunnelEvent } from "@/lib/tracking";
 import {
   DEFAULT_STAMP_CONFIG,
   INK_PRESETS,
@@ -95,6 +97,25 @@ export function StampStudio({ initialConfig, presetSlug, presetTitle, locale = "
   const [logoImg, setLogoImg] = useState<HTMLImageElement | null>(null);
   const [status, setStatus] = useState<{ text: string; isError?: boolean } | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const [paywallOpen, setPaywallOpen] = useState(false);
+  const [paywallLabel, setPaywallLabel] = useState("Clean 600 DPI PNG, Vector SVG & PDF Stamping");
+  const draftKey = `sb_draft_${presetSlug || "home"}`;
+  const hydratedRef = useRef(false);
+
+  useEffect(() => {
+    const saved = loadDraftState<Partial<StampConfig>>(draftKey);
+    if (saved && typeof saved === "object") {
+      setConfig((prev) => ({ ...prev, ...saved, logoDataUrl: prev.logoDataUrl ?? null }));
+    }
+    hydratedRef.current = true;
+  }, [draftKey]);
+
+  useEffect(() => {
+    if (!hydratedRef.current) return;
+    const { logoDataUrl: _omit, ...storable } = config;
+    void _omit;
+    saveDraftState(draftKey, storable);
+  }, [draftKey, config]);
   const [studioTab, setStudioTab] = useState<"ai" | "classic">("ai");
   const [aiPrompt, setAiPrompt] = useState("");
   const [aiNotes, setAiNotes] = useState<string[]>([]);
@@ -234,7 +255,7 @@ export function StampStudio({ initialConfig, presetSlug, presetTitle, locale = "
     reader.readAsDataURL(file);
   };
 
-  const ensureSessionAndDeduct = async (reason: string): Promise<boolean> => {
+  const ensureSessionAndDeduct = async (reason: string, deliverableLabel: string): Promise<boolean> => {
     const meRes = await fetch("/api/auth/me");
     const meData = (await meRes.json()) as { user?: { id: string; credits: number } | null };
 
@@ -254,8 +275,10 @@ export function StampStudio({ initialConfig, presetSlug, presetTitle, locale = "
     });
 
     if (deductRes.status === 402) {
+      setPaywallLabel(deliverableLabel);
+      setPaywallOpen(true);
       setStatus({
-        text: "You have 0 credits left. Pick a one-time credit pack on the Pricing page.",
+        text: "Unlock clean 600 DPI PNG, Vector SVG & PDF stamping with a permanent one-time pack from $19 (your design is saved).",
         isError: true,
       });
       return false;
@@ -278,8 +301,9 @@ export function StampStudio({ initialConfig, presetSlug, presetTitle, locale = "
     });
     offscreen.toBlob((blob) => {
       if (!blob) return;
-      triggerDownload(blob, `stampbeam-${presetSlug || config.shape}-150dpi.png`);
-      setStatus({ text: "Downloaded 150 DPI transparent PNG." });
+      triggerDownload(blob, `stampbeam-${presetSlug || config.shape}-draft.png`);
+      trackFunnelEvent("preview_generated", { shape: config.shape, preset: presetSlug || "home" });
+      setStatus({ text: "Downloaded free watermarked draft PNG. Unlock clean 600 DPI & Vector SVG from $19." });
     }, "image/png");
   };
 
@@ -287,7 +311,7 @@ export function StampStudio({ initialConfig, presetSlug, presetTitle, locale = "
     setBusy("png");
     setStatus(null);
     try {
-      const ok = await ensureSessionAndDeduct(`png_${config.dpi}dpi`);
+      const ok = await ensureSessionAndDeduct(`png_${config.dpi}dpi`, `Clean ${config.dpi} DPI Transparent PNG Seal`);
       if (!ok) return;
       const offscreen = document.createElement("canvas");
       renderStampToCanvas(offscreen, config, {
@@ -313,7 +337,7 @@ export function StampStudio({ initialConfig, presetSlug, presetTitle, locale = "
     setBusy("svg");
     setStatus(null);
     try {
-      const ok = await ensureSessionAndDeduct("vector_svg");
+      const ok = await ensureSessionAndDeduct("vector_svg", "Mathematical Laser-Ready Vector SVG Seal");
       if (!ok) return;
       const svgMarkup = renderStampToSvg(config);
       const blob = new Blob([svgMarkup], { type: "image/svg+xml;charset=utf-8" });
@@ -328,7 +352,7 @@ export function StampStudio({ initialConfig, presetSlug, presetTitle, locale = "
     setBusy("pdf");
     setStatus(null);
     try {
-      const ok = await ensureSessionAndDeduct(`print_pdf_${config.dpi}dpi`);
+      const ok = await ensureSessionAndDeduct(`print_pdf_${config.dpi}dpi`, `Clean ${config.dpi} DPI Print-Ready PDF Seal`);
       if (!ok) return;
       const offscreen = document.createElement("canvas");
       renderStampToCanvas(offscreen, config, {
@@ -374,6 +398,8 @@ export function StampStudio({ initialConfig, presetSlug, presetTitle, locale = "
     setBusy("stamp-pdf");
     setStatus(null);
     try {
+      const ok = await ensureSessionAndDeduct("stamp_existing_pdf", `Stamp Clean Seal onto "${file.name}"`);
+      if (!ok) return;
       const existingBytes = await file.arrayBuffer();
       const pdfDoc = await PDFDocument.load(existingBytes);
       const offscreen = document.createElement("canvas");
@@ -431,7 +457,7 @@ export function StampStudio({ initialConfig, presetSlug, presetTitle, locale = "
       renderStampToCanvas(offscreen, config, {
         sizePx: 640,
         logoImage: logoImg,
-        watermark: false,
+        watermark: true,
       });
       const pngDataUrl = offscreen.toDataURL("image/png");
       const { logoDataUrl: _omit, ...storableConfig } = config;
@@ -455,7 +481,9 @@ export function StampStudio({ initialConfig, presetSlug, presetTitle, locale = "
         return;
       }
 
-      setStatus({ text: "Saved to your Cloud Library! Open Library to access or re-download." });
+      setStatus({
+        text: "Saved editable draft to your Cloud Library (watermarked preview). Unlock clean 600 DPI PNG/SVG in the studio anytime.",
+      });
     } finally {
       setBusy(null);
     }
@@ -545,7 +573,7 @@ export function StampStudio({ initialConfig, presetSlug, presetTitle, locale = "
           </button>
         </div>
 
-        <div style={{ marginTop: 10, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+        <div style={{ marginTop: 10, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(165px, 1fr))", gap: 8 }}>
           <label
             className="sb-btn sb-btn-secondary"
             style={{ width: "100%", cursor: busy ? "not-allowed" : "pointer", textAlign: "center" }}
@@ -1021,6 +1049,14 @@ export function StampStudio({ initialConfig, presetSlug, presetTitle, locale = "
         </>
         )}
       </div>
+
+      <PaywallModal
+        open={paywallOpen}
+        onClose={() => setPaywallOpen(false)}
+        deliverableLabel={paywallLabel}
+        onFallbackDraft={handleFreePng}
+        fallbackDraftLabel="Download Free Watermarked Draft PNG First"
+      />
     </div>
   );
 }

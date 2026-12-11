@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 import { StampStudio } from "@/components/StampStudio";
+import { SaasConversionShowcase } from "@/components/SaasConversionShowcase";
 import { CREDIT_PACKS } from "@/lib/credits";
 import { getLocaleDict, NON_EN_LOCALES } from "@/lib/i18n";
 import { canonicalUrl, SITE_NAME, SITE_URL } from "@/lib/site";
@@ -39,7 +40,7 @@ const HOME_FAQS = [
   },
   {
     q: "Do I need a monthly subscription to download high-resolution digital stamps?",
-    a: "Never. Every new or guest account receives 2 free trial credits to test 300/600 DPI PNG, vector SVG, and print PDF exports. When you need more, one-time credit packs start at $9 and never expire.",
+    a: "Never. Design unlimited stamps and download watermarked draft previews 100% free. Unlock clean 300/600 DPI transparent PNG, laser-ready Vector SVG, Print PDF, and direct PDF stamping with permanent one-time packs starting at $19 (7-day money-back guarantee).",
   },
   {
     q: "What is the difference between AI Smart Mode and Classic Manual Mode?",
@@ -116,6 +117,8 @@ export default function HomePage() {
           <StampStudio />
         </div>
       </section>
+
+      <SaasConversionShowcase />
 
       {/* H2 #1: Curated Flagship Stamp Templates (Scalable Hub-and-Spoke) */}
       <section id="templates" className="sb-section">

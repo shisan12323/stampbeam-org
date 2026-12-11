@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Check, ShieldAlert } from "lucide-react";
 import { StampStudio } from "@/components/StampStudio";
+import { SaasConversionShowcase } from "@/components/SaasConversionShowcase";
 import { CREDIT_PACKS } from "@/lib/credits";
 import {
   EU_LOCALIZED_STAMPS,
@@ -797,6 +798,8 @@ export default async function EuLocalizedStampInnerPage({
           />
         </div>
       </section>
+
+      <SaasConversionShowcase />
 
       {orderedBodySections}
 

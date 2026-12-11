@@ -3,7 +3,7 @@ import { canonicalUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Refund Policy | StampBeam",
-  description: "Clear 14-day refund policy for unused StampBeam one-time credit packs.",
+  description: "Clear 7-day refund policy for unused StampBeam one-time credit packs.",
   alternates: { canonical: canonicalUrl("/refund-policy") },
   openGraph: {
     title: "Refund Policy | StampBeam",
@@ -28,21 +28,21 @@ export default function RefundPolicyPage() {
             height={630}
           />
           <figcaption className="sb-og-caption">
-            14-day refund eligibility on unused credit packs and duplicate-charge protection.
+            7-day 100% money-back guarantee on one-time credit packs and duplicate-charge protection.
           </figcaption>
         </figure>
 
         <h2>1. Free Studio Evaluation</h2>
         <p>
-          Every user can design unlimited stamps and download free 150 DPI transparent PNGs, plus
-          receive 2 free trial credits upon creating an account, before purchasing a credit pack.
+          Every user can design unlimited seals and download free watermarked draft PNG proofs
+          before unlocking clean 300/600 DPI PNG, Vector SVG, Print PDF, or PDF stamping with a one-time pack.
         </p>
 
-        <h2>2. 14-Day Refund Window</h2>
+        <h2>2. 7-Day 100% Money-Back Guarantee</h2>
         <p>
-          If you purchase a credit pack and have not spent any credits from that pack, you may
-          request a full refund within 14 calendar days of purchase. Duplicate charges or technical
-          export failures are always refunded or credited promptly.
+          If you purchase a one-time credit pack and the clean export does not fit your document or
+          engraving workflow — or if you have unused credits — email us within 7 calendar days for a
+          full refund. Duplicate charges or technical failures are always refunded promptly.
         </p>
 
         <h2>3. How to Request a Refund</h2>

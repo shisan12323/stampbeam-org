@@ -339,15 +339,27 @@ export function renderStampToCanvas(
       const lines = [config.centerLine1, config.centerLine2, config.centerLine3].filter((l) =>
         l.trim()
       );
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      const lineSpacing = 36 * scale;
-      const startY = cy - ((lines.length - 1) * lineSpacing) / 2;
-      lines.forEach((line, idx) => {
-        const fs = idx === 0 ? 34 * scale : 21 * scale;
-        ctx.font = `${idx === 0 ? "800" : "600"} ${fs}px ${fontFamily}`;
-        ctx.fillText(line.trim(), cx, startY + idx * lineSpacing, innerR * 1.75);
-      });
+      if (config.centerLine1.trim() === "★") {
+        // Authentic PRC Chinese Company Chop (中国公章) large centered 5-point vector star
+        drawStar(ctx, cx, cy - 12 * scale, 64 * scale, 25 * scale, color);
+        const subLines = [config.centerLine2, config.centerLine3].filter((l) => l.trim());
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        subLines.forEach((line, idx) => {
+          ctx.font = `700 ${(idx === 0 ? 28 : 20) * scale}px ${fontFamily}`;
+          ctx.fillText(line.trim(), cx, cy + (76 + idx * 30) * scale, innerR * 1.75);
+        });
+      } else {
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        const lineSpacing = 36 * scale;
+        const startY = cy - ((lines.length - 1) * lineSpacing) / 2;
+        lines.forEach((line, idx) => {
+          const fs = idx === 0 ? 34 * scale : 21 * scale;
+          ctx.font = `${idx === 0 ? "800" : "600"} ${fs}px ${fontFamily}`;
+          ctx.fillText(line.trim(), cx, startY + idx * lineSpacing, innerR * 1.75);
+        });
+      }
     }
   } else if (config.shape === "oval") {
     const rx = 340 * scale;
@@ -461,12 +473,27 @@ export function renderStampToCanvas(
     ctx.font = `700 ${26 * scale}px ${fontFamily}`;
     ctx.fillText(config.topText.trim(), cx, y + 54 * scale, rw - 80 * scale);
 
-    ctx.font = `800 ${46 * scale}px ${fontFamily}`;
-    ctx.fillText(config.centerLine1.trim(), cx, cy - 10 * scale, rw - 90 * scale);
-
-    if (config.centerLine2.trim()) {
+    const rectLines = [config.centerLine1, config.centerLine2, config.centerLine3]
+      .map((l) => l.trim())
+      .filter(Boolean);
+    const bandTop = y + 96 * scale;
+    const bandBot = y + rh - 90 * scale;
+    const bandMid = (bandTop + bandBot) / 2;
+    if (rectLines.length === 1) {
+      ctx.font = `800 ${46 * scale}px ${fontFamily}`;
+      ctx.fillText(rectLines[0], cx, bandMid, rw - 90 * scale);
+    } else if (rectLines.length === 2) {
+      ctx.font = `800 ${42 * scale}px ${fontFamily}`;
+      ctx.fillText(rectLines[0], cx, bandMid - 20 * scale, rw - 90 * scale);
       ctx.font = `600 ${24 * scale}px ${fontFamily}`;
-      ctx.fillText(config.centerLine2.trim(), cx, cy + 40 * scale, rw - 90 * scale);
+      ctx.fillText(rectLines[1], cx, bandMid + 26 * scale, rw - 90 * scale);
+    } else if (rectLines.length >= 3) {
+      ctx.font = `800 ${34 * scale}px ${fontFamily}`;
+      ctx.fillText(rectLines[0], cx, bandMid - 38 * scale, rw - 90 * scale);
+      ctx.font = `600 ${22 * scale}px ${fontFamily}`;
+      ctx.fillText(rectLines[1], cx, bandMid + 4 * scale, rw - 90 * scale);
+      ctx.font = `700 ${21 * scale}px ${fontFamily}`;
+      ctx.fillText(rectLines[2], cx, bandMid + 38 * scale, rw - 90 * scale);
     }
 
     ctx.font = `700 ${22 * scale}px ${fontFamily}`;
@@ -616,6 +643,19 @@ export function renderStampToCanvas(
   }
 }
 
+function svgStarPolygon(cx: number, cy: number, outerR: number, innerR: number, fill: string): string {
+  const pts: string[] = [];
+  let rot = (Math.PI / 2) * 3;
+  const step = Math.PI / 5;
+  for (let i = 0; i < 5; i++) {
+    pts.push(`${(cx + Math.cos(rot) * outerR).toFixed(1)},${(cy + Math.sin(rot) * outerR).toFixed(1)}`);
+    rot += step;
+    pts.push(`${(cx + Math.cos(rot) * innerR).toFixed(1)},${(cy + Math.sin(rot) * innerR).toFixed(1)}`);
+    rot += step;
+  }
+  return `<polygon points="${pts.join(" ")}" fill="${fill}" />`;
+}
+
 export function renderStampToSvg(config: StampConfig): string {
   const isWide =
     config.shape === "oval" ||
@@ -640,13 +680,35 @@ export function renderStampToSvg(config: StampConfig): string {
     const lines = [config.centerLine1, config.centerLine2, config.centerLine3].filter((l) =>
       l.trim()
     );
-    const startY = cy - ((lines.length - 1) * 36) / 2;
-    const centerSvg = lines
+    let centerSvg = "";
+    if (config.logoDataUrl) {
+      const safeLogo = escapeXml(config.logoDataUrl);
+      centerSvg = `<clipPath id="sb-logo-clip"><circle cx="${cx}" cy="${cy - 16}" r="48" /></clipPath>
+    <image href="${safeLogo}" x="${cx - 48}" y="${cy - 64}" width="96" height="96" preserveAspectRatio="xMidYMid slice" clip-path="url(#sb-logo-clip)" />
+    ${config.centerLine1.trim() ? `<text x="${cx}" y="${cy + 62}" text-anchor="middle" dominant-baseline="central" font-family="${fontFamily}" font-weight="700" font-size="24" fill="${color}">${escapeXml(config.centerLine1.trim())}</text>` : ""}`;
+    } else if (config.centerLine1.trim() === "★") {
+      const subLines = [config.centerLine2, config.centerLine3].filter((l) => l.trim());
+      centerSvg = `${svgStarPolygon(cx, cy - 12, 64, 25, color)}
+    ${subLines
       .map(
-        (line, i) =>
-          `<text x="${cx}" y="${startY + i * 36}" text-anchor="middle" dominant-baseline="central" font-family="${fontFamily}" font-weight="${i === 0 ? 800 : 600}" font-size="${i === 0 ? 34 : 21}" fill="${color}">${escapeXml(line.trim())}</text>`
+        (line, idx) =>
+          `<text x="${cx}" y="${cy + 76 + idx * 30}" text-anchor="middle" dominant-baseline="central" font-family="${fontFamily}" font-weight="700" font-size="${idx === 0 ? 28 : 20}" fill="${color}">${escapeXml(line.trim())}</text>`
       )
-      .join("\n    ");
+      .join("\n    ")}`;
+    } else {
+      const startY = cy - ((lines.length - 1) * 36) / 2;
+      centerSvg = lines
+        .map(
+          (line, i) =>
+            `<text x="${cx}" y="${startY + i * 36}" text-anchor="middle" dominant-baseline="central" font-family="${fontFamily}" font-weight="${i === 0 ? 800 : 600}" font-size="${i === 0 ? 34 : 21}" fill="${color}">${escapeXml(line.trim())}</text>`
+        )
+        .join("\n    ");
+    }
+
+    const starsSvg =
+      config.borderStyle === "stars"
+        ? `${svgStarPolygon(cx - 202, cy, 11, 4.5, color)}\n    ${svgStarPolygon(cx + 202, cy, 11, 4.5, color)}`
+        : "";
 
     body = `
     <defs>
@@ -656,6 +718,7 @@ export function renderStampToSvg(config: StampConfig): string {
     <circle cx="${cx}" cy="${cy}" r="${outerR}" fill="none" stroke="${color}" stroke-width="${config.borderStyle === "single" ? 11 : 9}" />
     ${config.borderStyle === "double" || config.borderStyle === "stars" ? `<circle cx="${cx}" cy="${cy}" r="${outerR - 14}" fill="none" stroke="${color}" stroke-width="3" />` : ""}
     <circle cx="${cx}" cy="${cy}" r="${innerR}" fill="none" stroke="${color}" stroke-width="3.5"${dashAttr} />
+    ${starsSvg}
     <text font-family="${fontFamily}" font-weight="700" font-size="27" fill="${color}" letter-spacing="1.5">
       <textPath href="#sb-top-arc" startOffset="50%" text-anchor="middle">${escapeXml(config.topText.trim())}</textPath>
     </text>
@@ -666,16 +729,33 @@ export function renderStampToSvg(config: StampConfig): string {
   } else if (config.shape === "oval") {
     const rx = 340;
     const ry = 195;
+    const tx = rx - 44;
+    const ty = ry - 34;
+    const topOvalArc = `M ${cx - tx},${cy} A ${tx},${ty} 0 1,1 ${cx + tx},${cy}`;
+    const botOvalArc = `M ${cx - tx},${cy} A ${tx},${ty} 0 1,0 ${cx + tx},${cy}`;
     const lines = [config.centerLine1, config.centerLine2, config.centerLine3].filter((l) =>
       l.trim()
     );
     const startY = cy - ((lines.length - 1) * 34) / 2;
+    const ovalStars =
+      config.borderStyle === "stars"
+        ? `${svgStarPolygon(cx - tx, cy, 10, 4, color)}\n    ${svgStarPolygon(cx + tx, cy, 10, 4, color)}`
+        : "";
     body = `
+    <defs>
+      <path id="sb-oval-top" d="${topOvalArc}" />
+      <path id="sb-oval-bot" d="${botOvalArc}" />
+    </defs>
     <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="${color}" stroke-width="9" />
     ${config.borderStyle !== "single" ? `<ellipse cx="${cx}" cy="${cy}" rx="${rx - 14}" ry="${ry - 14}" fill="none" stroke="${color}" stroke-width="3" />` : ""}
     <ellipse cx="${cx}" cy="${cy}" rx="${rx - 82}" ry="${ry - 64}" fill="none" stroke="${color}" stroke-width="3"${dashAttr} />
-    <text x="${cx}" y="${cy - ry + 48}" text-anchor="middle" font-family="${fontFamily}" font-weight="700" font-size="24" fill="${color}">${escapeXml(config.topText.trim())}</text>
-    <text x="${cx}" y="${cy + ry - 34}" text-anchor="middle" font-family="${fontFamily}" font-weight="700" font-size="22" fill="${color}">${escapeXml(config.bottomText.trim())}</text>
+    ${ovalStars}
+    <text font-family="${fontFamily}" font-weight="700" font-size="24" fill="${color}">
+      <textPath href="#sb-oval-top" startOffset="50%" text-anchor="middle">${escapeXml(config.topText.trim())}</textPath>
+    </text>
+    <text font-family="${fontFamily}" font-weight="700" font-size="22" fill="${color}">
+      <textPath href="#sb-oval-bot" startOffset="50%" text-anchor="middle">${escapeXml(config.bottomText.trim())}</textPath>
+    </text>
     ${lines
       .map(
         (line, i) =>
@@ -687,14 +767,28 @@ export function renderStampToSvg(config: StampConfig): string {
     const rh = 340;
     const x = cx - rw / 2;
     const y = cy - rh / 2;
+    const rectLines = [config.centerLine1, config.centerLine2, config.centerLine3]
+      .map((l) => l.trim())
+      .filter(Boolean);
+    const bandMid = (y + 96 + (y + rh - 90)) / 2;
+    let rectCenterSvg = "";
+    if (rectLines.length === 1) {
+      rectCenterSvg = `<text x="${cx}" y="${bandMid}" text-anchor="middle" dominant-baseline="central" font-family="${fontFamily}" font-weight="800" font-size="46" fill="${color}">${escapeXml(rectLines[0])}</text>`;
+    } else if (rectLines.length === 2) {
+      rectCenterSvg = `<text x="${cx}" y="${bandMid - 20}" text-anchor="middle" dominant-baseline="central" font-family="${fontFamily}" font-weight="800" font-size="42" fill="${color}">${escapeXml(rectLines[0])}</text>
+    <text x="${cx}" y="${bandMid + 26}" text-anchor="middle" dominant-baseline="central" font-family="${fontFamily}" font-weight="600" font-size="24" fill="${color}">${escapeXml(rectLines[1])}</text>`;
+    } else if (rectLines.length >= 3) {
+      rectCenterSvg = `<text x="${cx}" y="${bandMid - 38}" text-anchor="middle" dominant-baseline="central" font-family="${fontFamily}" font-weight="800" font-size="34" fill="${color}">${escapeXml(rectLines[0])}</text>
+    <text x="${cx}" y="${bandMid + 4}" text-anchor="middle" dominant-baseline="central" font-family="${fontFamily}" font-weight="600" font-size="22" fill="${color}">${escapeXml(rectLines[1])}</text>
+    <text x="${cx}" y="${bandMid + 38}" text-anchor="middle" dominant-baseline="central" font-family="${fontFamily}" font-weight="700" font-size="21" fill="${color}">${escapeXml(rectLines[2])}</text>`;
+    }
     body = `
     <rect x="${x}" y="${y}" width="${rw}" height="${rh}" rx="18" fill="none" stroke="${color}" stroke-width="10" />
     ${config.borderStyle !== "single" ? `<rect x="${x + 15}" y="${y + 15}" width="${rw - 30}" height="${rh - 30}" rx="12" fill="none" stroke="${color}" stroke-width="3"${dashAttr} />` : ""}
     <line x1="${x + 28}" y1="${y + 92}" x2="${x + rw - 28}" y2="${y + 92}" stroke="${color}" stroke-width="3" />
     <line x1="${x + 28}" y1="${y + rh - 86}" x2="${x + rw - 28}" y2="${y + rh - 86}" stroke="${color}" stroke-width="3" />
     <text x="${cx}" y="${y + 56}" text-anchor="middle" dominant-baseline="central" font-family="${fontFamily}" font-weight="700" font-size="26" fill="${color}">${escapeXml(config.topText.trim())}</text>
-    <text x="${cx}" y="${cy - 8}" text-anchor="middle" dominant-baseline="central" font-family="${fontFamily}" font-weight="800" font-size="46" fill="${color}">${escapeXml(config.centerLine1.trim())}</text>
-    <text x="${cx}" y="${cy + 40}" text-anchor="middle" dominant-baseline="central" font-family="${fontFamily}" font-weight="600" font-size="24" fill="${color}">${escapeXml(config.centerLine2.trim())}</text>
+    ${rectCenterSvg}
     <text x="${cx}" y="${y + rh - 48}" text-anchor="middle" dominant-baseline="central" font-family="${fontFamily}" font-weight="700" font-size="22" fill="${color}">${escapeXml(config.bottomText.trim())}</text>`;
   } else if (config.shape === "hanko") {
     const outerR = 235;
@@ -750,15 +844,22 @@ export function renderStampToSvg(config: StampConfig): string {
       config.centerLine3.trim(),
       config.bottomText.trim(),
     ].filter(Boolean);
+    const hasLogo = Boolean(config.logoDataUrl);
+    const textX = hasLogo ? x + 148 : cx;
+    const anchor = hasLogo ? "start" : "middle";
+    const logoSvg = hasLogo
+      ? `<image href="${escapeXml(config.logoDataUrl || "")}" x="${x + 34}" y="${cy - 46}" width="92" height="92" preserveAspectRatio="xMidYMid meet" />`
+      : "";
     body = `
     <rect x="${x}" y="${y}" width="${rw}" height="${rh}" fill="none" stroke="${color}" stroke-width="8" />
     ${config.borderStyle !== "single" ? `<rect x="${x + 12}" y="${y + 12}" width="${rw - 24}" height="${rh - 24}" fill="none" stroke="${color}" stroke-width="2.5"${dashAttr} />` : ""}
-    <text x="${cx}" y="${y + 66}" text-anchor="middle" dominant-baseline="central" font-family="${fontFamily}" font-weight="800" font-size="32" fill="${color}">${escapeXml(config.topText.trim())}</text>
+    ${logoSvg}
+    <text x="${textX}" y="${y + 66}" text-anchor="${anchor}" dominant-baseline="central" font-family="${fontFamily}" font-weight="800" font-size="32" fill="${color}">${escapeXml(config.topText.trim())}</text>
     <line x1="${x + 32}" y1="${y + 102}" x2="${x + rw - 32}" y2="${y + 102}" stroke="${color}" stroke-width="2.5" />
     ${rows
       .map(
         (line, idx) =>
-          `<text x="${cx}" y="${y + 144 + idx * 48}" text-anchor="middle" dominant-baseline="central" font-family="${fontFamily}" font-weight="${idx === rows.length - 1 ? 700 : 500}" font-size="${idx === rows.length - 1 ? 23 : 22}" fill="${color}">${escapeXml(line)}</text>`
+          `<text x="${textX}" y="${y + 144 + idx * 48}" text-anchor="${anchor}" dominant-baseline="central" font-family="${fontFamily}" font-weight="${idx === rows.length - 1 ? 700 : 500}" font-size="${idx === rows.length - 1 ? 23 : 22}" fill="${color}">${escapeXml(line)}</text>`
       )
       .join("\n    ")}`;
   }

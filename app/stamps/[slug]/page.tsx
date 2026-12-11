@@ -6,6 +6,7 @@ import { StampStudio } from "@/components/StampStudio";
 import { CREDIT_PACKS } from "@/lib/credits";
 import { canonicalUrl, SITE_NAME, SITE_URL } from "@/lib/site";
 import { getStampComplianceProfile } from "@/lib/country-seal-compliance";
+import { getEuHreflangMap } from "@/lib/eu-localized-stamps";
 import { getStampRichContent } from "@/lib/stamp-inner-content";
 import { getPresetBySlug, getRelatedPresets, STAMP_PRESETS } from "@/lib/stamp-presets";
 
@@ -26,7 +27,10 @@ export async function generateMetadata({
   return {
     title: preset.title,
     description: preset.metaDescription,
-    alternates: { canonical: url },
+    alternates:
+      preset.slug === "round-company-seal-generator"
+        ? { canonical: url, languages: getEuHreflangMap(canonicalUrl) }
+        : { canonical: url },
     openGraph: {
       title: preset.title,
       description: preset.metaDescription,

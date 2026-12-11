@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
+import Script from "next/script";
 import { JetBrains_Mono, Newsreader, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { GoogleTranslateDomGuard } from "@/components/GoogleTranslateDomGuard";
@@ -36,7 +38,11 @@ export const metadata: Metadata = {
   description:
     "Design authentic company seals, Japanese Hanko & Kakuin, German Firmenstempel, French SIRET stamps, and distressed rubber stamps locally in your browser.",
   icons: {
-    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+    icon: [
+      { url: "/favicon.ico", sizes: "32x32" },
+      { url: "/icon.svg", type: "image/svg+xml" },
+    ],
+    shortcut: ["/favicon.ico"],
   },
   openGraph: {
     type: "website",
@@ -50,14 +56,24 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const h = await headers();
+  const lang = h.get("x-site-locale") || "en";
+  const gaId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "";
+
   return (
-    <html lang="en" className={`${sbSans.variable} ${sbSerif.variable} ${sbMono.variable}`}>
+    <html lang={lang} className={`${sbSans.variable} ${sbSerif.variable} ${sbMono.variable}`}>
       <body>
+        {gaId ? (
+          <>
+            <Script src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`} strategy="afterInteractive" />
+            <Script id="sb-ga4" strategy="afterInteractive">{`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${gaId}');`}</Script>
+          </>
+        ) : null}
         <GoogleTranslateDomGuard />
         <SiteHeader />
         <main className="sb-main">{children}</main>

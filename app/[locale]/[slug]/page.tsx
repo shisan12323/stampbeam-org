@@ -793,6 +793,7 @@ export default async function EuLocalizedStampInnerPage({
             initialConfig={page.config}
             presetSlug={`${page.locale}-${page.slug}`}
             presetTitle={page.breadcrumbs.current}
+            locale={page.locale}
           />
         </div>
       </section>

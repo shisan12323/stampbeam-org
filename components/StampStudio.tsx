@@ -18,7 +18,36 @@ interface StampStudioProps {
   initialConfig?: Partial<StampConfig>;
   presetSlug?: string;
   presetTitle?: string;
+  locale?: string;
 }
+
+const STUDIO_UI: Record<
+  string,
+  {
+    reset: string;
+    freePng: string;
+    proPng: string;
+    vectorSvg: string;
+    printPdf: string;
+    stampPdf: string;
+    saveCloud: string;
+    tabAi: string;
+    tabClassic: string;
+    describeLabel: string;
+  }
+> = {
+  en: { reset: "Reset", freePng: "Free PNG (150 DPI)", proPng: "Pro PNG", vectorSvg: "Vector SVG", printPdf: "Print PDF", stampPdf: "Stamp Existing PDF", saveCloud: "Save to Cloud Library", tabAi: "AI Smart Mode", tabClassic: "Classic Manual", describeLabel: "Describe your stamp" },
+  de: { reset: "Zurücksetzen", freePng: "Gratis PNG (150 DPI)", proPng: "Pro PNG", vectorSvg: "Vektor SVG", printPdf: "Druck-PDF", stampPdf: "Eigenes PDF stempeln", saveCloud: "In Bibliothek speichern", tabAi: "KI-Schnellmodus", tabClassic: "Klassisch bearbeiten", describeLabel: "Stempel beschreiben" },
+  fr: { reset: "Réinitialiser", freePng: "PNG gratuit (150 DPI)", proPng: "PNG Pro", vectorSvg: "SVG vectoriel", printPdf: "PDF imprimable", stampPdf: "Tamponner un PDF", saveCloud: "Enregistrer dans le cloud", tabAi: "Mode IA Rapide", tabClassic: "Éditeur Manuel", describeLabel: "Décrivez votre tampon" },
+  es: { reset: "Restablecer", freePng: "PNG gratis (150 DPI)", proPng: "PNG Pro", vectorSvg: "SVG vectorial", printPdf: "PDF imprimible", stampPdf: "Sellar un PDF existente", saveCloud: "Guardar en biblioteca", tabAi: "Modo IA Rápido", tabClassic: "Editor Manual", describeLabel: "Describe tu sello" },
+  it: { reset: "Ripristina", freePng: "PNG gratis (150 DPI)", proPng: "PNG Pro", vectorSvg: "SVG vettoriale", printPdf: "PDF stampa", stampPdf: "Timbra un PDF esistente", saveCloud: "Salva in libreria", tabAi: "Modalità IA", tabClassic: "Editor Manuale", describeLabel: "Descrivi il tuo timbro" },
+  pl: { reset: "Resetuj", freePng: "Darmowy PNG (150 DPI)", proPng: "Pro PNG", vectorSvg: "Wektor SVG", printPdf: "PDF do druku", stampPdf: "Ostempluj plik PDF", saveCloud: "Zapisz w bibliotece", tabAi: "Tryb AI", tabClassic: "Edytor ręczny", describeLabel: "Opisz swoją pieczątkę" },
+  nl: { reset: "Resetten", freePng: "Gratis PNG (150 DPI)", proPng: "Pro PNG", vectorSvg: "Vector SVG", printPdf: "Print-PDF", stampPdf: "Bestaande PDF stempelen", saveCloud: "Opslaan in bibliotheek", tabAi: "AI-modus", tabClassic: "Handmatig bewerken", describeLabel: "Beschrijf uw stempel" },
+  sv: { reset: "Återställ", freePng: "Gratis PNG (150 DPI)", proPng: "Pro PNG", vectorSvg: "Vektor SVG", printPdf: "Utskrifts-PDF", stampPdf: "Stämpla egen PDF", saveCloud: "Spara i bibliotek", tabAi: "AI-läge", tabClassic: "Manuell redigerare", describeLabel: "Beskriv din stämpel" },
+  nb: { reset: "Tilbakestill", freePng: "Gratis PNG (150 DPI)", proPng: "Pro PNG", vectorSvg: "Vektor SVG", printPdf: "Utskrifts-PDF", stampPdf: "Stemple eksisterende PDF", saveCloud: "Lagre i bibliotek", tabAi: "AI-modus", tabClassic: "Manuell redigering", describeLabel: "Beskriv stempelet ditt" },
+  da: { reset: "Nulstil", freePng: "Gratis PNG (150 DPI)", proPng: "Pro PNG", vectorSvg: "Vektor SVG", printPdf: "Print-PDF", stampPdf: "Stempel eksisterende PDF", saveCloud: "Gem i bibliotek", tabAi: "AI-tilstand", tabClassic: "Manuel editor", describeLabel: "Beskriv dit stempel" },
+  fi: { reset: "Palauta", freePng: "Ilmainen PNG (150 DPI)", proPng: "Pro PNG", vectorSvg: "Vektori SVG", printPdf: "Tulostus-PDF", stampPdf: "Leimaa oma PDF", saveCloud: "Tallenna kirjastoon", tabAi: "AI-tila", tabClassic: "Manuaalinen muokkaus", describeLabel: "Kuvaile leimasimesi" },
+};
 
 const SHAPE_OPTIONS: { id: StampShape; label: string }[] = [
   { id: "circle", label: "Circular Seal" },
@@ -55,7 +84,8 @@ function triggerDownload(blob: Blob, filename: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export function StampStudio({ initialConfig, presetSlug, presetTitle }: StampStudioProps) {
+export function StampStudio({ initialConfig, presetSlug, presetTitle, locale = "en" }: StampStudioProps) {
+  const uiText = STUDIO_UI[locale] || STUDIO_UI.en;
   const mergedInitial: StampConfig = {
     ...DEFAULT_STAMP_CONFIG,
     ...initialConfig,
@@ -337,6 +367,51 @@ export function StampStudio({ initialConfig, presetSlug, presetTitle }: StampStu
     }
   };
 
+  const handleStampExistingPdf = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setBusy("stamp-pdf");
+    setStatus(null);
+    try {
+      const existingBytes = await file.arrayBuffer();
+      const pdfDoc = await PDFDocument.load(existingBytes);
+      const offscreen = document.createElement("canvas");
+      renderStampToCanvas(offscreen, config, {
+        sizePx: 1200,
+        logoImage: logoImg,
+        watermark: false,
+      });
+      const pngDataUrl = offscreen.toDataURL("image/png");
+      const pngBytes = await fetch(pngDataUrl).then((r) => r.arrayBuffer());
+      const pngEmbed = await pdfDoc.embedPng(pngBytes);
+
+      const pages = pdfDoc.getPages();
+      const targetPage = pages[pages.length - 1];
+      if (targetPage) {
+        const { width } = targetPage.getSize();
+        const scaled = pngEmbed.scaleToFit(148, 148);
+        targetPage.drawImage(pngEmbed, {
+          x: Math.max(24, width - scaled.width - 42),
+          y: 44,
+          width: scaled.width,
+          height: scaled.height,
+          opacity: 0.92,
+        });
+      }
+
+      const outBytes = await pdfDoc.save();
+      const blob = new Blob([new Uint8Array(outBytes)], { type: "application/pdf" });
+      const baseName = file.name.replace(/\.pdf$/i, "");
+      triggerDownload(blob, `${baseName}-stamped.pdf`);
+      setStatus({ text: `Stamped "${file.name}" locally in your browser (0 bytes uploaded).` });
+    } catch {
+      setStatus({ text: "Could not read this PDF file (ensure it is an unencrypted PDF).", isError: true });
+    } finally {
+      setBusy(null);
+    }
+  };
+
   const handleSaveCloud = async () => {
     setBusy("save");
     setStatus(null);
@@ -416,7 +491,7 @@ export function StampStudio({ initialConfig, presetSlug, presetTitle }: StampStu
             }}
           >
             <RotateCcw size={14} aria-hidden="true" />
-            <span>Reset</span>
+            <span>{uiText.reset}</span>
           </button>
         </div>
 
@@ -436,7 +511,7 @@ export function StampStudio({ initialConfig, presetSlug, presetTitle }: StampStu
             disabled={busy !== null}
           >
             <Download size={16} aria-hidden="true" />
-            <span>Free PNG (150 DPI)</span>
+            <span>{uiText.freePng}</span>
           </button>
 
           <button
@@ -446,7 +521,7 @@ export function StampStudio({ initialConfig, presetSlug, presetTitle }: StampStu
             disabled={busy !== null}
           >
             <Sparkles size={16} aria-hidden="true" />
-            <span>{busy === "png" ? "Rendering..." : `Pro PNG (${config.dpi} DPI)`}</span>
+            <span>{busy === "png" ? "Rendering..." : `${uiText.proPng} (${config.dpi} DPI)`}</span>
           </button>
 
           <button
@@ -456,7 +531,7 @@ export function StampStudio({ initialConfig, presetSlug, presetTitle }: StampStu
             disabled={busy !== null}
           >
             <FileCode size={16} aria-hidden="true" />
-            <span>{busy === "svg" ? "Building..." : "Vector SVG"}</span>
+            <span>{busy === "svg" ? "Building..." : uiText.vectorSvg}</span>
           </button>
 
           <button
@@ -466,11 +541,26 @@ export function StampStudio({ initialConfig, presetSlug, presetTitle }: StampStu
             disabled={busy !== null}
           >
             <FileText size={16} aria-hidden="true" />
-            <span>{busy === "pdf" ? "Generating..." : "Print PDF"}</span>
+            <span>{busy === "pdf" ? "Generating..." : uiText.printPdf}</span>
           </button>
         </div>
 
-        <div style={{ marginTop: 10 }}>
+        <div style={{ marginTop: 10, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+          <label
+            className="sb-btn sb-btn-secondary"
+            style={{ width: "100%", cursor: busy ? "not-allowed" : "pointer", textAlign: "center" }}
+          >
+            <Upload size={16} aria-hidden="true" />
+            <span>{busy === "stamp-pdf" ? "Stamping PDF..." : uiText.stampPdf}</span>
+            <input
+              type="file"
+              accept="application/pdf,.pdf"
+              disabled={busy !== null}
+              onChange={handleStampExistingPdf}
+              style={{ display: "none" }}
+            />
+          </label>
+
           <button
             type="button"
             className="sb-btn sb-btn-secondary"
@@ -479,7 +569,7 @@ export function StampStudio({ initialConfig, presetSlug, presetTitle }: StampStu
             disabled={busy !== null}
           >
             <CloudUpload size={16} aria-hidden="true" />
-            <span>{busy === "save" ? "Saving to Library..." : "Save to Cloud Library"}</span>
+            <span>{busy === "save" ? "Saving..." : uiText.saveCloud}</span>
           </button>
         </div>
 
@@ -529,7 +619,7 @@ export function StampStudio({ initialConfig, presetSlug, presetTitle }: StampStu
             }}
           >
             <Sparkles size={15} aria-hidden="true" style={{ flexShrink: 0, color: studioTab === "ai" ? "#b91c1c" : "currentColor" }} />
-            <span style={{ whiteSpace: "nowrap" }}>AI Smart Mode</span>
+            <span style={{ whiteSpace: "nowrap" }}>{uiText.tabAi}</span>
           </button>
           <button
             type="button"
@@ -550,7 +640,7 @@ export function StampStudio({ initialConfig, presetSlug, presetTitle }: StampStu
               transition: "all 0.15s ease",
             }}
           >
-            Classic Manual
+            <span>{uiText.tabClassic}</span>
           </button>
         </div>
 
@@ -558,7 +648,7 @@ export function StampStudio({ initialConfig, presetSlug, presetTitle }: StampStu
           <div>
             <div className="sb-field-group">
               <label className="sb-label" htmlFor="sb-ai-prompt">
-                Describe your stamp
+                {uiText.describeLabel}
               </label>
               <textarea
                 id="sb-ai-prompt"

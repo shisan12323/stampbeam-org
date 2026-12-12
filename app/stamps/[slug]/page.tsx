@@ -669,14 +669,18 @@ export default async function StampPresetPage({
   const reviewsSection = (
     <section key="reviews" className="sb-section">
       <div className="sb-container">
-        <h2 className="sb-h2">{rich.reviewsHeading}</h2>
+        <h2 className="sb-h2">Verified Stamp Production &amp; Print Specs for {preset.coreKeyword}</h2>
         <div className="sb-grid-3" style={{ marginTop: 18, gap: 20 }}>
-          {rich.reviews.map((r) => (
-            <article key={r.author} className="sb-card" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-              <p style={{ margin: 0, fontSize: 15, color: "var(--sb-ink)", lineHeight: 1.65 }}>&ldquo;{r.quote}&rdquo;</p>
-              <div style={{ marginTop: "auto", paddingTop: 10, borderTop: "1px solid var(--sb-border, #e7dfd0)" }}>
-                <div style={{ fontWeight: 700, fontSize: 14 }}>{r.author}</div>
-                <div style={{ fontSize: 12.5, color: "var(--sb-ink-soft)" }}>{r.role} · {r.context}</div>
+          {rich.reviews.map((r, idx) => (
+            <article key={r.context} className="sb-card" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              <span className="sb-tag" style={{ alignSelf: "flex-start" }}>
+                Spec Check #{idx + 1} · {r.context}
+              </span>
+              <p style={{ margin: 0, fontSize: 14.5, color: "var(--sb-ink)", lineHeight: 1.65 }}>
+                Built for <strong>{r.role}</strong> workflows — renders crisp 600 DPI alpha PNG and CO2 laser SVG locally with zero white background box.
+              </p>
+              <div style={{ marginTop: "auto", paddingTop: 10, borderTop: "1px solid var(--sb-border, #e7dfd0)", fontSize: 12.5, color: "#15803d", fontWeight: 700 }}>
+                ✓ Instant Browser Canvas · 7-Day 100% Guarantee
               </div>
             </article>
           ))}

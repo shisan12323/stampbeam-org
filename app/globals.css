@@ -2482,3 +2482,145 @@ textarea {
   margin-top: 4px !important;
   padding-bottom: 4px !important;
 }
+
+/* ================================================================
+   Phase 6: Above-the-Fold Stamp Canvas + Primary CTA + Direct Form
+   ================================================================ */
+.sb-hero {
+  padding: 16px 0 22px !important;
+}
+.sb-h1 {
+  font-size: clamp(1.75rem, 3.1vw, 2.5rem) !important;
+  line-height: 1.14 !important;
+  margin-bottom: 8px !important;
+}
+.sb-lead {
+  font-size: 0.98rem !important;
+  line-height: 1.5 !important;
+  margin-bottom: 10px !important;
+}
+.sb-canvas-stage {
+  padding: 12px !important;
+  min-height: 240px !important;
+}
+.sb-canvas {
+  max-width: 248px !important;
+  max-height: 248px !important;
+}
+@media (min-width: 960px) {
+  .sb-canvas-panel {
+    position: sticky;
+    top: 84px;
+    align-self: start;
+  }
+}
+.sb-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #065f46;
+  letter-spacing: 0.03em;
+}
+.sb-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+}
+.sb-cta-stack {
+  margin-top: 12px;
+  display: grid;
+  gap: 8px;
+}
+.sb-cta-hero {
+  width: 100%;
+  min-height: 46px !important;
+  font-size: 15px !important;
+  font-weight: 800 !important;
+  box-shadow: 0 8px 20px -6px rgba(196, 43, 35, 0.45);
+}
+.sb-cta-secondary-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+.sb-cta-secondary-3 .sb-btn {
+  width: 100%;
+  min-height: 38px;
+  padding: 0 8px;
+  font-size: 12.5px;
+}
+.sb-quiet-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  padding-top: 2px;
+}
+.sb-quiet-link {
+  background: none;
+  border: none;
+  padding: 4px 2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #525866;
+  cursor: pointer;
+}
+.sb-quiet-link:hover {
+  color: #b91c1c;
+  text-decoration: underline;
+}
+.sb-optional-drawer {
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #f8f9fb;
+  padding: 10px 14px;
+}
+.sb-optional-drawer summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #374151;
+  list-style: none;
+}
+.sb-optional-drawer summary::-webkit-details-marker {
+  display: none;
+}
+@media (max-width: 639px) {
+  .sb-cta-secondary-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Phase 6 Blind-Review R1 Fixes: Mobile FAB non-overlap over live stamp canvas */
+@media (max-width: 767px) {
+  .sb-support-root {
+    bottom: 14px !important;
+    right: 12px !important;
+  }
+  body[data-mobile-dock="1"] .sb-support-root {
+    bottom: 74px !important;
+  }
+}
+@media (max-width: 640px) {
+  .sb-support-fab {
+    width: 44px !important;
+    height: 44px !important;
+    padding: 0 !important;
+    border-radius: 999px !important;
+    justify-content: center !important;
+  }
+  .sb-support-fab span {
+    display: none !important;
+  }
+}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CloudUpload, Download, FileCode, FileText, RotateCcw, Sparkles, Upload } from "lucide-react";
+import { CloudUpload, Download, FileCode, FileText, Lock, RotateCcw, SlidersHorizontal, Sparkles, Upload } from "lucide-react";
 import { PDFDocument } from "pdf-lib";
 import { PaywallModal } from "@/components/PaywallModal";
 import { loadDraftState, saveDraftState, trackFunnelEvent } from "@/lib/tracking";
@@ -128,7 +128,8 @@ export function StampStudio({ initialConfig, presetSlug, presetTitle, locale = "
     void _omit;
     saveDraftState(draftKey, storable);
   }, [draftKey, config]);
-  const [studioTab, setStudioTab] = useState<"ai" | "classic">("ai");
+  const [studioTab, setStudioTab] = useState<"ai" | "classic">("classic");
+  const [editedOnce, setEditedOnce] = useState(false);
   const [aiPrompt, setAiPrompt] = useState("");
   const [aiNotes, setAiNotes] = useState<string[]>([]);
   const [aiSource, setAiSource] = useState<string | null>(null);
@@ -246,6 +247,7 @@ export function StampStudio({ initialConfig, presetSlug, presetTitle, locale = "
   }, [config, logoImg]);
 
   const updateField = <K extends keyof StampConfig>(key: K, value: StampConfig[K]) => {
+    setEditedOnce(true);
     setConfig((prev) => ({ ...prev, [key]: value }));
   };
 
@@ -505,32 +507,38 @@ export function StampStudio({ initialConfig, presetSlug, presetTitle, locale = "
 
   return (
     <div id="studio" className="sb-studio-grid">
-      {/* Left: Live Canvas & Export Bar */}
-      <div className="sb-panel">
+      {/* Left: Sticky Live Canvas & High-Conversion Single Primary CTA Hierarchy */}
+      <div className="sb-panel sb-canvas-panel">
         <div
           style={{
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
-            marginBottom: 10,
+            marginBottom: 8,
             gap: 8,
             flexWrap: "wrap",
           }}
         >
-          <span style={{ fontSize: 13, fontWeight: 700, color: "var(--sb-ink-soft)" }}>
-            LIVE ALPHA CANVAS • {config.dpi} DPI READY
+          <span className="sb-live-pill">
+            <span className="sb-live-dot" aria-hidden="true" />
+            <span>
+              {editedOnce
+                ? `EDITS AUTO-SAVED · ${config.dpi} DPI ALPHA READY`
+                : `LIVE ALPHA CANVAS · ${config.dpi} DPI READY`}
+            </span>
           </span>
           <button
             type="button"
             className="sb-btn sb-btn-ghost"
-            style={{ minHeight: 36, padding: "4px 10px", fontSize: 13 }}
+            style={{ minHeight: 32, padding: "2px 8px", fontSize: 12.5 }}
             onClick={() => {
               setConfig(mergedInitial);
               setLogoImg(null);
+              setEditedOnce(false);
               setStatus({ text: "Reset studio to default preset." });
             }}
           >
-            <RotateCcw size={14} aria-hidden="true" />
+            <RotateCcw size={13} aria-hidden="true" />
             <span>{uiText.reset}</span>
           </button>
         </div>
@@ -543,74 +551,75 @@ export function StampStudio({ initialConfig, presetSlug, presetTitle, locale = "
           />
         </div>
 
-        <div className="sb-export-bar">
+        {/* Single Dominant Hero CTA + Compact 3-Format Secondary Bar + Quiet Free Draft Link */}
+        <div className="sb-cta-stack">
           <button
             type="button"
-            className="sb-btn sb-btn-secondary"
-            onClick={handleFreePng}
-            disabled={busy !== null}
-          >
-            <Download size={16} aria-hidden="true" />
-            <span>Draft PNG (Watermarked)</span>
-          </button>
-
-          <button
-            type="button"
-            className="sb-btn sb-btn-primary"
+            className="sb-btn sb-btn-primary sb-cta-hero"
             onClick={handleProPng}
             disabled={busy !== null}
           >
-            <Sparkles size={16} aria-hidden="true" />
-            <span>{busy === "png" ? "Rendering..." : `Clean ${config.dpi} DPI PNG (1 Credit)`}</span>
+            <Lock size={15} aria-hidden="true" />
+            <span>{busy === "png" ? "Rendering..." : `Unlock Clean ${config.dpi} DPI PNG (1 Credit)`}</span>
           </button>
 
-          <button
-            type="button"
-            className="sb-btn sb-btn-secondary"
-            onClick={handleVectorSvg}
-            disabled={busy !== null}
-          >
-            <FileCode size={16} aria-hidden="true" />
-            <span>{busy === "svg" ? "Building..." : uiText.vectorSvg}</span>
-          </button>
-
-          <button
-            type="button"
-            className="sb-btn sb-btn-secondary"
-            onClick={handlePrintPdf}
-            disabled={busy !== null}
-          >
-            <FileText size={16} aria-hidden="true" />
-            <span>{busy === "pdf" ? "Generating..." : uiText.printPdf}</span>
-          </button>
-        </div>
-
-        <div style={{ marginTop: 10, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(165px, 1fr))", gap: 8 }}>
-          <label
-            className="sb-btn sb-btn-secondary"
-            style={{ width: "100%", cursor: busy ? "not-allowed" : "pointer", textAlign: "center" }}
-          >
-            <Upload size={16} aria-hidden="true" />
-            <span>{busy === "stamp-pdf" ? "Stamping PDF..." : uiText.stampPdf}</span>
-            <input
-              type="file"
-              accept="application/pdf,.pdf"
+          <div className="sb-cta-secondary-3">
+            <button
+              type="button"
+              className="sb-btn sb-btn-secondary"
+              onClick={handleVectorSvg}
               disabled={busy !== null}
-              onChange={handleStampExistingPdf}
-              style={{ display: "none" }}
-            />
-          </label>
+            >
+              <FileCode size={15} aria-hidden="true" />
+              <span>{busy === "svg" ? "Building..." : uiText.vectorSvg}</span>
+            </button>
 
-          <button
-            type="button"
-            className="sb-btn sb-btn-secondary"
-            style={{ width: "100%" }}
-            onClick={handleSaveCloud}
-            disabled={busy !== null}
-          >
-            <CloudUpload size={16} aria-hidden="true" />
-            <span>{busy === "save" ? "Saving..." : uiText.saveCloud}</span>
-          </button>
+            <button
+              type="button"
+              className="sb-btn sb-btn-secondary"
+              onClick={handlePrintPdf}
+              disabled={busy !== null}
+            >
+              <FileText size={15} aria-hidden="true" />
+              <span>{busy === "pdf" ? "Generating..." : uiText.printPdf}</span>
+            </button>
+
+            <label
+              className="sb-btn sb-btn-secondary"
+              style={{ cursor: busy ? "not-allowed" : "pointer", textAlign: "center" }}
+            >
+              <Upload size={15} aria-hidden="true" />
+              <span>{busy === "stamp-pdf" ? "Stamping..." : "Stamp PDF"}</span>
+              <input
+                type="file"
+                accept="application/pdf,.pdf"
+                disabled={busy !== null}
+                onChange={handleStampExistingPdf}
+                style={{ display: "none" }}
+              />
+            </label>
+          </div>
+
+          <div className="sb-quiet-row">
+            <button
+              type="button"
+              className="sb-quiet-link"
+              onClick={handleFreePng}
+              disabled={busy !== null}
+            >
+              <Download size={13} aria-hidden="true" />
+              <span>Download Free Watermarked Draft PNG</span>
+            </button>
+            <button
+              type="button"
+              className="sb-quiet-link"
+              onClick={handleSaveCloud}
+              disabled={busy !== null}
+            >
+              <CloudUpload size={13} aria-hidden="true" />
+              <span>{busy === "save" ? "Saving..." : uiText.saveCloud}</span>
+            </button>
+          </div>
         </div>
 
         {status && (
@@ -620,7 +629,7 @@ export function StampStudio({ initialConfig, presetSlug, presetTitle, locale = "
         )}
       </div>
 
-      {/* Right: Studio Controls with AI Smart Mode + Classic Manual Mode Tabs */}
+      {/* Right: Direct Stamp Editor First + AI Smart Mode Second */}
       <div className="sb-panel">
         <div
           role="tablist"
@@ -633,20 +642,45 @@ export function StampStudio({ initialConfig, presetSlug, presetTitle, locale = "
             background: "#f1f3f6",
             border: "1px solid #e5e7eb",
             borderRadius: 11,
-            marginBottom: 18,
+            marginBottom: 14,
           }}
         >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={studioTab === "classic"}
+            onClick={() => setStudioTab("classic")}
+            style={{
+              minHeight: 38,
+              borderRadius: 8,
+              border: studioTab === "classic" ? "1px solid rgba(11,13,18,0.08)" : "1px solid transparent",
+              cursor: "pointer",
+              fontWeight: 700,
+              fontSize: 13.5,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 6,
+              background: studioTab === "classic" ? "#ffffff" : "transparent",
+              color: studioTab === "classic" ? "#0b0d12" : "#525866",
+              boxShadow: studioTab === "classic" ? "0 1px 3px rgba(11,13,18,0.08)" : "none",
+              transition: "all 0.15s ease",
+            }}
+          >
+            <SlidersHorizontal size={14} aria-hidden="true" style={{ flexShrink: 0 }} />
+            <span style={{ whiteSpace: "nowrap" }}>{uiText.tabClassic}</span>
+          </button>
           <button
             type="button"
             role="tab"
             aria-selected={studioTab === "ai"}
             onClick={() => setStudioTab("ai")}
             style={{
-              minHeight: 40,
+              minHeight: 38,
               borderRadius: 8,
               border: studioTab === "ai" ? "1px solid rgba(11,13,18,0.08)" : "1px solid transparent",
               cursor: "pointer",
-              fontWeight: 600,
+              fontWeight: 700,
               fontSize: 13.5,
               display: "flex",
               alignItems: "center",
@@ -658,29 +692,8 @@ export function StampStudio({ initialConfig, presetSlug, presetTitle, locale = "
               transition: "all 0.15s ease",
             }}
           >
-            <Sparkles size={15} aria-hidden="true" style={{ flexShrink: 0, color: studioTab === "ai" ? "#b91c1c" : "currentColor" }} />
+            <Sparkles size={14} aria-hidden="true" style={{ flexShrink: 0, color: studioTab === "ai" ? "#b91c1c" : "currentColor" }} />
             <span style={{ whiteSpace: "nowrap" }}>{uiText.tabAi}</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={studioTab === "classic"}
-            onClick={() => setStudioTab("classic")}
-            style={{
-              minHeight: 40,
-              borderRadius: 8,
-              border: studioTab === "classic" ? "1px solid rgba(11,13,18,0.08)" : "1px solid transparent",
-              cursor: "pointer",
-              fontWeight: 600,
-              fontSize: 13.5,
-              whiteSpace: "nowrap",
-              background: studioTab === "classic" ? "#ffffff" : "transparent",
-              color: studioTab === "classic" ? "#0b0d12" : "#525866",
-              boxShadow: studioTab === "classic" ? "0 1px 3px rgba(11,13,18,0.08)" : "none",
-              transition: "all 0.15s ease",
-            }}
-          >
-            <span>{uiText.tabClassic}</span>
           </button>
         </div>
 
@@ -914,43 +927,6 @@ export function StampStudio({ initialConfig, presetSlug, presetTitle, locale = "
           )}
         </div>
 
-        <div className="sb-field-group sb-field-row-2">
-          <div>
-            <label htmlFor="sb-border" className="sb-label">
-              Border Style
-            </label>
-            <select
-              id="sb-border"
-              className="sb-select"
-              value={config.borderStyle}
-              onChange={(e) => updateField("borderStyle", e.target.value as StampBorderStyle)}
-            >
-              {BORDER_OPTIONS.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {b.label}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label htmlFor="sb-font" className="sb-label">
-              Typography
-            </label>
-            <select
-              id="sb-font"
-              className="sb-select"
-              value={config.fontStyle}
-              onChange={(e) => updateField("fontStyle", e.target.value as StampFontStyle)}
-            >
-              {FONT_OPTIONS.map((f) => (
-                <option key={f.id} value={f.id}>
-                  {f.label}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-
         <div className="sb-field-group">
           <label className="sb-label">Ink Color</label>
           <div className="sb-swatches">
@@ -971,93 +947,121 @@ export function StampStudio({ initialConfig, presetSlug, presetTitle, locale = "
               aria-label="Custom ink color"
               value={config.inkColor}
               onChange={(e) => updateField("inkColor", e.target.value)}
-              style={{ width: 44, height: 44, border: "1px solid var(--sb-border-strong)", borderRadius: 8, padding: 2, cursor: "pointer" }}
+              style={{ width: 40, height: 40, border: "1px solid var(--sb-border-strong)", borderRadius: 8, padding: 2, cursor: "pointer" }}
             />
           </div>
         </div>
 
-        <div className="sb-field-group sb-field-row-2">
-          <div>
-            <label htmlFor="sb-grunge" className="sb-label">
-              Distressed Ink Texture ({config.grunge}%)
-            </label>
-            <input
-              id="sb-grunge"
-              type="range"
-              min={0}
-              max={100}
-              value={config.grunge}
-              onChange={(e) => updateField("grunge", Number(e.target.value))}
-              className="sb-range"
-            />
-          </div>
-          <div>
-            <label htmlFor="sb-rotation" className="sb-label">
-              Hand-Pressed Tilt ({config.rotation}°)
-            </label>
-            <input
-              id="sb-rotation"
-              type="range"
-              min={-15}
-              max={15}
-              value={config.rotation}
-              onChange={(e) => updateField("rotation", Number(e.target.value))}
-              className="sb-range"
-            />
-          </div>
-        </div>
-
-        <div className="sb-field-group sb-field-row-2">
-          <div>
-            <label htmlFor="sb-dpi" className="sb-label">
-              Export Resolution
-            </label>
-            <select
-              id="sb-dpi"
-              className="sb-select"
-              value={config.dpi}
-              onChange={(e) => updateField("dpi", Number(e.target.value) as 300 | 600)}
-            >
-              <option value={300}>300 DPI (Standard Print)</option>
-              <option value={600}>600 DPI (Ultra-Crisp Laser)</option>
-            </select>
-          </div>
-
-          <div>
-            <label htmlFor="sb-logo-upload" className="sb-label">
-              Center Logo / Emblem
-            </label>
-            <div style={{ display: "flex", gap: 8 }}>
-              <label
-                htmlFor="sb-logo-upload"
-                className="sb-btn sb-btn-secondary"
-                style={{ flex: 1, fontSize: 14 }}
-              >
-                <Upload size={15} aria-hidden="true" />
-                <span>{logoImg ? "Change Logo" : "Upload PNG/SVG"}</span>
-              </label>
-              <input
-                id="sb-logo-upload"
-                type="file"
-                accept="image/png,image/svg+xml,image/webp"
-                onChange={handleLogoUpload}
-                style={{ display: "none" }}
-              />
-              {logoImg && (
-                <button
-                  type="button"
-                  className="sb-btn sb-btn-ghost"
-                  onClick={() => {
-                    setLogoImg(null);
-                    updateField("logoDataUrl", null);
-                  }}
+        <details className="sb-optional-drawer">
+          <summary>
+            <span>Advanced Style · Border, Font, Distress, Tilt &amp; Center Logo</span>
+            <span style={{ fontSize: 11.5, color: "#6b7280" }}>{config.dpi} DPI</span>
+          </summary>
+          <div style={{ marginTop: 12, display: "grid", gap: 12 }}>
+            <div className="sb-field-row-2">
+              <div>
+                <label htmlFor="sb-border" className="sb-label">Border Style</label>
+                <select
+                  id="sb-border"
+                  className="sb-select"
+                  value={config.borderStyle}
+                  onChange={(e) => updateField("borderStyle", e.target.value as StampBorderStyle)}
                 >
-                  Clear
-                </button>
-              )}
+                  {BORDER_OPTIONS.map((b) => (
+                    <option key={b.id} value={b.id}>{b.label}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="sb-font" className="sb-label">Typography</label>
+                <select
+                  id="sb-font"
+                  className="sb-select"
+                  value={config.fontStyle}
+                  onChange={(e) => updateField("fontStyle", e.target.value as StampFontStyle)}
+                >
+                  {FONT_OPTIONS.map((f) => (
+                    <option key={f.id} value={f.id}>{f.label}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="sb-field-row-2">
+              <div>
+                <label htmlFor="sb-grunge" className="sb-label">Distressed Ink Texture ({config.grunge}%)</label>
+                <input
+                  id="sb-grunge"
+                  type="range"
+                  min={0}
+                  max={100}
+                  value={config.grunge}
+                  onChange={(e) => updateField("grunge", Number(e.target.value))}
+                  className="sb-range"
+                />
+              </div>
+              <div>
+                <label htmlFor="sb-rotation" className="sb-label">Hand-Pressed Tilt ({config.rotation}°)</label>
+                <input
+                  id="sb-rotation"
+                  type="range"
+                  min={-15}
+                  max={15}
+                  value={config.rotation}
+                  onChange={(e) => updateField("rotation", Number(e.target.value))}
+                  className="sb-range"
+                />
+              </div>
+            </div>
+
+            <div className="sb-field-row-2">
+              <div>
+                <label htmlFor="sb-dpi" className="sb-label">Export Resolution</label>
+                <select
+                  id="sb-dpi"
+                  className="sb-select"
+                  value={config.dpi}
+                  onChange={(e) => updateField("dpi", Number(e.target.value) as 300 | 600)}
+                >
+                  <option value={300}>300 DPI (Standard Print)</option>
+                  <option value={600}>600 DPI (Ultra-Crisp Laser)</option>
+                </select>
+              </div>
+              <div>
+                <label htmlFor="sb-logo-upload" className="sb-label">Center Logo / Emblem</label>
+                <div style={{ display: "flex", gap: 8 }}>
+                  <label
+                    htmlFor="sb-logo-upload"
+                    className="sb-btn sb-btn-secondary"
+                    style={{ flex: 1, fontSize: 13 }}
+                  >
+                    <Upload size={14} aria-hidden="true" />
+                    <span>{logoImg ? "Change Logo" : "Upload PNG/SVG"}</span>
+                  </label>
+                  <input
+                    id="sb-logo-upload"
+                    type="file"
+                    accept="image/png,image/svg+xml,image/webp"
+                    onChange={handleLogoUpload}
+                    style={{ display: "none" }}
+                  />
+                  {logoImg && (
+                    <button
+                      type="button"
+                      className="sb-btn sb-btn-ghost"
+                      onClick={() => {
+                        setLogoImg(null);
+                        updateField("logoDataUrl", null);
+                      }}
+                    >
+                      Clear
+                    </button>
+                  )}
+                </div>
+              </div>
             </div>
           </div>
-        </div>
+        </details>
         </>
         )}
       </div>

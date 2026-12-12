@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { StampStudio } from "@/components/StampStudio";
+import { SaasConversionShowcase } from "@/components/SaasConversionShowcase";
 import { getEuLocalizedStampByLocale } from "@/lib/eu-localized-stamps";
 import { getLocaleDict, NON_EN_LOCALES, type Locale } from "@/lib/i18n";
 import { canonicalUrl } from "@/lib/site";
@@ -79,9 +80,21 @@ export default async function LocalizedHomePage({
   const studioConfig = euPage?.config ?? featuredPreset?.config;
   const studioSlug = euPage ? `${euPage.locale}-${euPage.slug}` : featuredPreset?.slug;
   const studioTitle = euPage ? euPage.h1 : featuredPreset?.coreKeyword;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: dict.heroTitle,
+    applicationCategory: "BusinessApplication",
+    operatingSystem: "Web",
+    inLanguage: loc,
+    url: canonicalUrl(`/${loc}`),
+    description: dict.metaDescription,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  };
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <section className="sb-hero">
         <div className="sb-container">
           <div className="sb-badge">{dict.heroBadge}</div>
@@ -103,9 +116,12 @@ export default async function LocalizedHomePage({
             initialConfig={studioConfig}
             presetSlug={studioSlug}
             presetTitle={studioTitle}
+            locale={loc}
           />
         </div>
       </section>
+
+      <SaasConversionShowcase locale={loc} />
 
       <section className="sb-section">
         <div className="sb-container">

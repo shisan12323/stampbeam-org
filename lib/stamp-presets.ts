@@ -52,12 +52,14 @@ function buildPreset(seed: PresetSeed): StampPreset {
   const sub2 = seed.subKeywords[1] || "vector SVG seal";
   const sub3 = seed.subKeywords[2] || "print-ready PDF stamp";
 
+  const cleanTitleBase = seed.h1.length <= 54 ? seed.h1 : seed.coreKeyword.slice(0, 54).trim();
+
   return {
     slug: seed.slug,
     category: seed.category,
     coreKeyword: kw,
     subKeywords: seed.subKeywords,
-    title: `${seed.h1} — Free Online ${kw} | StampBeam`,
+    title: `${cleanTitleBase} | StampBeam`,
     metaDescription: `Design a custom ${kw} online in seconds with StampBeam. Render crisp ${sub1}, ${sub2}, and ${sub3} files directly in your browser with authentic ink texture.`,
     h1: seed.h1,
     heroLead: seed.heroLead,
@@ -79,7 +81,7 @@ function buildPreset(seed: PresetSeed): StampPreset {
       },
       {
         heading: `Cloud Archive & Team Reuse for Your ${kw}`,
-        body: `When your ${kw} layout is finalized, download an instant transparent PNG for immediate signing or save the editable configuration to your StampBeam cloud library. Returning to update a quarterly date, branch office, or tax registration number takes seconds.`,
+        body: `When your ${kw} layout is finalized, download a free watermarked draft PNG to preview sizing on your document, or unlock clean unwatermarked 300/600 DPI transparent PNG, Vector SVG, and Print PDF files with permanent one-time credits from $19—and save editable configs to your StampBeam cloud library.`,
       },
     ],
     faqs: [
@@ -87,7 +89,7 @@ function buildPreset(seed: PresetSeed): StampPreset {
       seed.faqCustom[1],
       {
         question: `Does this ${kw} export with a transparent background?`,
-        answer: `Yes. Both the instant 150 DPI PNG and the 300/600 DPI Pro PNG exports preserve a 100% transparent alpha channel so you can place the seal directly over PDF contracts, invoices, and certificates.`,
+        answer: `Yes. Every export preserves a 100% transparent alpha channel with zero white box. The free draft PNG includes a preview watermark for sizing tests, while one-time credit packs (starting at $19 for 15 clean exports) unlock unwatermarked 300/600 DPI alpha PNG, Vector SVG, and PDF files for commercial contracts.`,
       },
       {
         question: `Can I use the ${sub2} file to manufacture a physical rubber stamp?`,

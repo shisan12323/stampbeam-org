@@ -2624,3 +2624,9 @@ textarea {
     display: none !important;
   }
 }
+
+/* Phase 7: Footer FAB Clearance & Mobile Support Safe Offset */
+.sb-footer,
+footer {
+  padding-bottom: 72px !important;
+}

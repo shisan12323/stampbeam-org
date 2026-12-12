@@ -4,16 +4,16 @@ import { canonicalUrl, SITE_NAME, SITE_URL } from "@/lib/site";
 import { STAMP_PRESETS } from "@/lib/stamp-presets";
 
 export const metadata: Metadata = {
-  title: `All Online Stamp & Digital Seal Templates — ${SITE_NAME}`,
+  title: `Online Stamp & Digital Seal Templates | ${SITE_NAME}`,
   description:
     "Browse the complete catalog of StampBeam online stamp templates: Japanese Hanko & Kakuin, German Firmenstempel, French SIRET stamps, round corporate seals, and date stamps.",
   alternates: { canonical: canonicalUrl("/stamps") },
   openGraph: {
-    title: `All Online Stamp & Digital Seal Templates — ${SITE_NAME}`,
+    title: `Online Stamp & Digital Seal Templates | ${SITE_NAME}`,
     description:
       "Browse every jurisdiction-ready company seal, Japanese Hanko, tax-ID stamp, and vector SVG stamp template in StampBeam.",
     url: canonicalUrl("/stamps"),
-    images: [{ url: "/og/home.png", width: 1200, height: 630, alt: "StampBeam Stamp Template Catalog" }],
+    images: [{ url: "/og/stamps-catalog.png", width: 1200, height: 630, alt: "StampBeam Stamp Template Catalog" }],
   },
 };
 

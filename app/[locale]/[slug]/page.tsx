@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Check, ShieldAlert } from "lucide-react";
 import { StampStudio } from "@/components/StampStudio";
+import { DirectCheckoutButton } from "@/components/PricingClient";
 import { SaasConversionShowcase } from "@/components/SaasConversionShowcase";
 import { CREDIT_PACKS } from "@/lib/credits";
 import {
@@ -799,7 +800,7 @@ export default async function EuLocalizedStampInnerPage({
         </div>
       </section>
 
-      <SaasConversionShowcase />
+      <SaasConversionShowcase locale={page.locale} />
 
       {orderedBodySections}
 
@@ -836,9 +837,12 @@ export default async function EuLocalizedStampInnerPage({
                 <ul style={{ margin: "4px 0 12px", paddingLeft: 18, display: "grid", gap: 6, fontSize: 14, color: "var(--sb-ink-soft)" }}>
                   {pack.features.map((f) => <li key={f}>{f}</li>)}
                 </ul>
-                <Link href="/pricing" className="sb-btn sb-btn-primary" style={{ marginTop: "auto", textAlign: "center" }}>
-                  <span>{page.ui.choosePackPrefix} {pack.name}</span>
-                </Link>
+                <DirectCheckoutButton
+                  packId={pack.id}
+                  priceUsd={pack.priceUsd}
+                  label={`${page.ui.choosePackPrefix} ${pack.name} ($${pack.priceUsd})`}
+                  primary={pack.badge === "Most Popular"}
+                />
               </article>
             ))}
           </div>

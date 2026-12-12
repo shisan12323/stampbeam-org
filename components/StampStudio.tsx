@@ -29,26 +29,32 @@ const STUDIO_UI: Record<
     reset: string;
     freePng: string;
     proPng: string;
+    unlockCta: (dpi: number) => string;
     vectorSvg: string;
     printPdf: string;
     stampPdf: string;
+    draftLink: string;
+    liveReady: (dpi: number) => string;
+    editsSaved: (dpi: number) => string;
     saveCloud: string;
     tabAi: string;
     tabClassic: string;
     describeLabel: string;
   }
 > = {
-  en: { reset: "Reset", freePng: "Free PNG (150 DPI)", proPng: "Pro PNG", vectorSvg: "Vector SVG", printPdf: "Print PDF", stampPdf: "Stamp Existing PDF", saveCloud: "Save to Cloud Library", tabAi: "AI Smart Mode", tabClassic: "Classic Manual", describeLabel: "Describe your stamp" },
-  de: { reset: "Zurücksetzen", freePng: "Gratis PNG (150 DPI)", proPng: "Pro PNG", vectorSvg: "Vektor SVG", printPdf: "Druck-PDF", stampPdf: "Eigenes PDF stempeln", saveCloud: "In Bibliothek speichern", tabAi: "KI-Schnellmodus", tabClassic: "Klassisch bearbeiten", describeLabel: "Stempel beschreiben" },
-  fr: { reset: "Réinitialiser", freePng: "PNG gratuit (150 DPI)", proPng: "PNG Pro", vectorSvg: "SVG vectoriel", printPdf: "PDF imprimable", stampPdf: "Tamponner un PDF", saveCloud: "Enregistrer dans le cloud", tabAi: "Mode IA Rapide", tabClassic: "Éditeur Manuel", describeLabel: "Décrivez votre tampon" },
-  es: { reset: "Restablecer", freePng: "PNG gratis (150 DPI)", proPng: "PNG Pro", vectorSvg: "SVG vectorial", printPdf: "PDF imprimible", stampPdf: "Sellar un PDF existente", saveCloud: "Guardar en biblioteca", tabAi: "Modo IA Rápido", tabClassic: "Editor Manual", describeLabel: "Describe tu sello" },
-  it: { reset: "Ripristina", freePng: "PNG gratis (150 DPI)", proPng: "PNG Pro", vectorSvg: "SVG vettoriale", printPdf: "PDF stampa", stampPdf: "Timbra un PDF esistente", saveCloud: "Salva in libreria", tabAi: "Modalità IA", tabClassic: "Editor Manuale", describeLabel: "Descrivi il tuo timbro" },
-  pl: { reset: "Resetuj", freePng: "Darmowy PNG (150 DPI)", proPng: "Pro PNG", vectorSvg: "Wektor SVG", printPdf: "PDF do druku", stampPdf: "Ostempluj plik PDF", saveCloud: "Zapisz w bibliotece", tabAi: "Tryb AI", tabClassic: "Edytor ręczny", describeLabel: "Opisz swoją pieczątkę" },
-  nl: { reset: "Resetten", freePng: "Gratis PNG (150 DPI)", proPng: "Pro PNG", vectorSvg: "Vector SVG", printPdf: "Print-PDF", stampPdf: "Bestaande PDF stempelen", saveCloud: "Opslaan in bibliotheek", tabAi: "AI-modus", tabClassic: "Handmatig bewerken", describeLabel: "Beschrijf uw stempel" },
-  sv: { reset: "Återställ", freePng: "Gratis PNG (150 DPI)", proPng: "Pro PNG", vectorSvg: "Vektor SVG", printPdf: "Utskrifts-PDF", stampPdf: "Stämpla egen PDF", saveCloud: "Spara i bibliotek", tabAi: "AI-läge", tabClassic: "Manuell redigerare", describeLabel: "Beskriv din stämpel" },
-  nb: { reset: "Tilbakestill", freePng: "Gratis PNG (150 DPI)", proPng: "Pro PNG", vectorSvg: "Vektor SVG", printPdf: "Utskrifts-PDF", stampPdf: "Stemple eksisterende PDF", saveCloud: "Lagre i bibliotek", tabAi: "AI-modus", tabClassic: "Manuell redigering", describeLabel: "Beskriv stempelet ditt" },
-  da: { reset: "Nulstil", freePng: "Gratis PNG (150 DPI)", proPng: "Pro PNG", vectorSvg: "Vektor SVG", printPdf: "Print-PDF", stampPdf: "Stempel eksisterende PDF", saveCloud: "Gem i bibliotek", tabAi: "AI-tilstand", tabClassic: "Manuel editor", describeLabel: "Beskriv dit stempel" },
-  fi: { reset: "Palauta", freePng: "Ilmainen PNG (150 DPI)", proPng: "Pro PNG", vectorSvg: "Vektori SVG", printPdf: "Tulostus-PDF", stampPdf: "Leimaa oma PDF", saveCloud: "Tallenna kirjastoon", tabAi: "AI-tila", tabClassic: "Manuaalinen muokkaus", describeLabel: "Kuvaile leimasimesi" },
+  en: { reset: "Reset", freePng: "Free Draft PNG", proPng: "Pro PNG", unlockCta: (d) => `Unlock Clean ${d} DPI PNG (1 Credit)`, vectorSvg: "Vector SVG", printPdf: "Print PDF", stampPdf: "Stamp PDF", draftLink: "Download Free Watermarked Draft PNG", liveReady: (d) => `LIVE ALPHA CANVAS · ${d} DPI READY`, editsSaved: (d) => `EDITS AUTO-SAVED · ${d} DPI ALPHA READY`, saveCloud: "Save to Cloud Library", tabAi: "AI Smart Mode", tabClassic: "Classic Manual", describeLabel: "Describe your stamp" },
+  de: { reset: "Zurücksetzen", freePng: "Gratis Entwurf-PNG", proPng: "Pro PNG", unlockCta: (d) => `Sauberes ${d} DPI PNG freischalten (1 Credit)`, vectorSvg: "Vektor SVG", printPdf: "Druck-PDF", stampPdf: "PDF stempeln", draftLink: "Gratis Entwurf-PNG mit Wasserzeichen laden", liveReady: (d) => `LIVE ALPHA-VORSCHAU · ${d} DPI BEREIT`, editsSaved: (d) => `ENTWURF GESPEICHERT · ${d} DPI BEREIT`, saveCloud: "In Bibliothek speichern", tabAi: "KI-Schnellmodus", tabClassic: "Klassisch bearbeiten", describeLabel: "Stempel beschreiben" },
+  fr: { reset: "Réinitialiser", freePng: "PNG Brouillon", proPng: "PNG Pro", unlockCta: (d) => `Débloquer PNG ${d} DPI sans filigrane (1 Crédit)`, vectorSvg: "SVG vectoriel", printPdf: "PDF imprimable", stampPdf: "Tamponner PDF", draftLink: "Télécharger le brouillon PNG filigrané gratuit", liveReady: (d) => `APERÇU ALPHA EN DIRECT · ${d} DPI PRÊT`, editsSaved: (d) => `BROUILLON SAUVEGARDÉ · ${d} DPI PRÊT`, saveCloud: "Enregistrer dans le cloud", tabAi: "Mode IA Rapide", tabClassic: "Éditeur Manuel", describeLabel: "Décrivez votre tampon" },
+  es: { reset: "Restablecer", freePng: "PNG Borrador", proPng: "PNG Pro", unlockCta: (d) => `Desbloquear PNG ${d} DPI limpio (1 Crédito)`, vectorSvg: "SVG vectorial", printPdf: "PDF imprimible", stampPdf: "Sellar PDF", draftLink: "Descargar borrador PNG con marca de agua gratis", liveReady: (d) => `LIENZO ALPHA EN VIVO · ${d} DPI LISTO`, editsSaved: (d) => `BORRADOR GUARDADO · ${d} DPI LISTO`, saveCloud: "Guardar en biblioteca", tabAi: "Modo IA Rápido", tabClassic: "Editor Manual", describeLabel: "Describe tu sello" },
+  it: { reset: "Ripristina", freePng: "Bozza PNG", proPng: "PNG Pro", unlockCta: (d) => `Sblocca PNG ${d} DPI pulito (1 Credito)`, vectorSvg: "SVG vettoriale", printPdf: "PDF stampa", stampPdf: "Timbra PDF", draftLink: "Scarica bozza PNG gratuita con filigrana", liveReady: (d) => `ANTEPRIMA ALPHA LIVE · ${d} DPI PRONTO`, editsSaved: (d) => `BOZZA SALVATA · ${d} DPI PRONTO`, saveCloud: "Salva in libreria", tabAi: "Modalità IA", tabClassic: "Editor Manuale", describeLabel: "Descrivi il tuo timbro" },
+  pl: { reset: "Resetuj", freePng: "Szkic PNG", proPng: "Pro PNG", unlockCta: (d) => `Odblokuj czysty PNG ${d} DPI (1 Kredyt)`, vectorSvg: "Wektor SVG", printPdf: "PDF do druku", stampPdf: "Ostempluj PDF", draftLink: "Pobierz darmowy szkic PNG ze znakiem wodnym", liveReady: (d) => `PODGLĄD ALPHA NA ŻYWO · ${d} DPI GOTOWY`, editsSaved: (d) => `SZKIC ZAPISANY · ${d} DPI GOTOWY`, saveCloud: "Zapisz w bibliotece", tabAi: "Tryb AI", tabClassic: "Edytor ręczny", describeLabel: "Opisz swoją pieczątkę" },
+  nl: { reset: "Resetten", freePng: "Proef PNG", proPng: "Pro PNG", unlockCta: (d) => `Schone ${d} DPI PNG ontgrendelen (1 Credit)`, vectorSvg: "Vector SVG", printPdf: "Print-PDF", stampPdf: "PDF stempelen", draftLink: "Download gratis proef-PNG met watermerk", liveReady: (d) => `LIVE ALPHA CANVAS · ${d} DPI KLAAR`, editsSaved: (d) => `CONCEPT OPGESLAGEN · ${d} DPI KLAAR`, saveCloud: "Opslaan in bibliotheek", tabAi: "AI-modus", tabClassic: "Handmatig bewerken", describeLabel: "Beschrijf uw stempel" },
+  sv: { reset: "Återställ", freePng: "Utkast PNG", proPng: "Pro PNG", unlockCta: (d) => `Lås upp ren ${d} DPI PNG (1 Kredit)`, vectorSvg: "Vektor SVG", printPdf: "Utskrifts-PDF", stampPdf: "Stämpla PDF", draftLink: "Ladda ner gratis utkast PNG med vattenstämpel", liveReady: (d) => `LIVE ALPHA CANVAS · ${d} DPI REDO`, editsSaved: (d) => `UTKAST SPARAT · ${d} DPI REDO`, saveCloud: "Spara i bibliotek", tabAi: "AI-läge", tabClassic: "Manuell redigerare", describeLabel: "Beskriv din stämpel" },
+  nb: { reset: "Tilbakestill", freePng: "Utkast PNG", proPng: "Pro PNG", unlockCta: (d) => `Lås opp ren ${d} DPI PNG (1 Kreditt)`, vectorSvg: "Vektor SVG", printPdf: "Utskrifts-PDF", stampPdf: "Stemple PDF", draftLink: "Last ned gratis utkast PNG med vannmerke", liveReady: (d) => `LIVE ALPHA CANVAS · ${d} DPI KLAR`, editsSaved: (d) => `UTKAST LAGRET · ${d} DPI KLAR`, saveCloud: "Lagre i bibliotek", tabAi: "AI-modus", tabClassic: "Manuell redigering", describeLabel: "Beskriv stempelet ditt" },
+  da: { reset: "Nulstil", freePng: "Udkast PNG", proPng: "Pro PNG", unlockCta: (d) => `Lås op for ren ${d} DPI PNG (1 Kredit)`, vectorSvg: "Vektor SVG", printPdf: "Print-PDF", stampPdf: "Stempel PDF", draftLink: "Download gratis udkast PNG med vandmærke", liveReady: (d) => `LIVE ALPHA CANVAS · ${d} DPI KLAR`, editsSaved: (d) => `UDKAST GEMT · ${d} DPI KLAR`, saveCloud: "Gem i bibliotek", tabAi: "AI-tilstand", tabClassic: "Manuel editor", describeLabel: "Beskriv dit stempel" },
+  fi: { reset: "Palauta", freePng: "Vedos PNG", proPng: "Pro PNG", unlockCta: (d) => `Avaa puhdas ${d} DPI PNG (1 Krediitti)`, vectorSvg: "Vektori SVG", printPdf: "Tulostus-PDF", stampPdf: "Leimaa PDF", draftLink: "Lataa ilmainen vesileimattu vedos PNG", liveReady: (d) => `LIVE ALPHA -ESIKATSELU · ${d} DPI VALMIS`, editsSaved: (d) => `LUONNOS TALLENNETTU · ${d} DPI VALMIS`, saveCloud: "Tallenna kirjastoon", tabAi: "AI-tila", tabClassic: "Manuaalinen muokkaus", describeLabel: "Kuvaile leimasimesi" },
+  ja: { reset: "リセット", freePng: "無料下書きPNG", proPng: "高解像度PNG", unlockCta: (d) => `透かしなし ${d} DPI PNGを出力 (1クレジット)`, vectorSvg: "ベクターSVG", printPdf: "印刷用PDF", stampPdf: "PDFに押印", draftLink: "透かし入り下書きPNGを無料ダウンロード", liveReady: (d) => `リアルタイム透過プレビュー · ${d} DPI対応`, editsSaved: (d) => `編集内容を自動保存済み · ${d} DPI対応`, saveCloud: "クラウド保存", tabAi: "AIスマート作成", tabClassic: "手動編集", describeLabel: "印鑑・スタンプ内容を入力" },
+  pt: { reset: "Redefinir", freePng: "Rascunho PNG", proPng: "Pro PNG", unlockCta: (d) => `Desbloquear PNG ${d} DPI limpo (1 Crédito)`, vectorSvg: "Vetor SVG", printPdf: "PDF Impressão", stampPdf: "Carimbar PDF", draftLink: "Baixar rascunho PNG gratuito com marca d'água", liveReady: (d) => `CANVAS ALPHA AO VIVO · ${d} DPI PRONTO`, editsSaved: (d) => `RASCUNHO SALVO · ${d} DPI PRONTO`, saveCloud: "Salvar na biblioteca", tabAi: "Modo IA Rápido", tabClassic: "Editor Manual", describeLabel: "Descreva seu carimbo" },
 };
 
 const SHAPE_OPTIONS: { id: StampShape; label: string }[] = [
@@ -523,8 +529,8 @@ export function StampStudio({ initialConfig, presetSlug, presetTitle, locale = "
             <span className="sb-live-dot" aria-hidden="true" />
             <span>
               {editedOnce
-                ? `EDITS AUTO-SAVED · ${config.dpi} DPI ALPHA READY`
-                : `LIVE ALPHA CANVAS · ${config.dpi} DPI READY`}
+                ? uiText.editsSaved(config.dpi)
+                : uiText.liveReady(config.dpi)}
             </span>
           </span>
           <button
@@ -560,7 +566,7 @@ export function StampStudio({ initialConfig, presetSlug, presetTitle, locale = "
             disabled={busy !== null}
           >
             <Lock size={15} aria-hidden="true" />
-            <span>{busy === "png" ? "Rendering..." : `Unlock Clean ${config.dpi} DPI PNG (1 Credit)`}</span>
+            <span>{busy === "png" ? "Rendering..." : uiText.unlockCta(config.dpi)}</span>
           </button>
 
           <div className="sb-cta-secondary-3">
@@ -589,7 +595,7 @@ export function StampStudio({ initialConfig, presetSlug, presetTitle, locale = "
               style={{ cursor: busy ? "not-allowed" : "pointer", textAlign: "center" }}
             >
               <Upload size={15} aria-hidden="true" />
-              <span>{busy === "stamp-pdf" ? "Stamping..." : "Stamp PDF"}</span>
+              <span>{busy === "stamp-pdf" ? "Stamping..." : uiText.stampPdf}</span>
               <input
                 type="file"
                 accept="application/pdf,.pdf"
@@ -608,7 +614,7 @@ export function StampStudio({ initialConfig, presetSlug, presetTitle, locale = "
               disabled={busy !== null}
             >
               <Download size={13} aria-hidden="true" />
-              <span>Download Free Watermarked Draft PNG</span>
+              <span>{uiText.draftLink}</span>
             </button>
             <button
               type="button"

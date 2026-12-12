@@ -4,7 +4,121 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Check, Play, ShieldCheck, Star, X } from "lucide-react";
 
-export function SaasConversionShowcase() {
+const SB_CRO_LOCALE: Record<
+  string,
+  {
+    dpi: string;
+    dpiSub: string;
+    guarantee: string;
+    guaranteeSub: string;
+    zeroUpload: string;
+    zeroSub: string;
+    oneTime: string;
+    oneTimeSub: string;
+    demoPill: string;
+    draftUnlock: string;
+    tryAbove: string;
+    seePacks: string;
+    whySwitch: string;
+    compareTitle: string;
+    feedbackLead: string;
+    feedbackSub: string;
+  }
+> = {
+  de: {
+    dpi: "600 DPI + Laser-SVG",
+    dpiSub: "Echte Alpha-Transparenz",
+    guarantee: "7-Tage-Garantie",
+    guaranteeSub: "100 % Geld-zurück-Schutz",
+    zeroUpload: "0 Bytes hochgeladen",
+    zeroSub: "Lokale HTML5-Canvas-Engine",
+    oneTime: "Einmalig ab $19",
+    oneTimeSub: "15 Stempel · Gewerbliche Rechte",
+    demoPill: "Live-Produktdemo (Ohne Anmeldung)",
+    draftUnlock: "Gratis Entwurf → $19 ohne Wasserzeichen",
+    tryAbove: "Studio oben gratis testen oder dauerhafte Credits sichern:",
+    seePacks: "Einmal-Pakete ab $19 ansehen",
+    whySwitch: "Warum Teams auf Einmalzahlung umsteigen",
+    compareTitle: "StampBeam Einmal-Paket vs. Stempelshop & Abo-Apps",
+    feedbackLead: "Verifiziertes Nutzer-Feedback",
+    feedbackSub: "Bewerten Sie die Exportqualität nach dem Test (keine erfundenen Bewertungen).",
+  },
+  fr: {
+    dpi: "600 DPI + SVG Laser",
+    dpiSub: "Transparence alpha réelle",
+    guarantee: "Garantie 7 jours",
+    guaranteeSub: "Satisfait ou remboursé à 100 %",
+    zeroUpload: "0 octet envoyé",
+    zeroSub: "Moteur Canvas local navigateur",
+    oneTime: "Achat unique dès 19 $",
+    oneTimeSub: "15 tampons · Droits commerciaux",
+    demoPill: "Démo produit en direct (Sans compte)",
+    draftUnlock: "Brouillon gratuit → 19 $ sans filigrane",
+    tryAbove: "Testez l'atelier ci-dessus gratuitement ou prenez un pack permanent :",
+    seePacks: "Voir les packs dès 19 $",
+    whySwitch: "Pourquoi les équipes choisissent l'achat unique",
+    compareTitle: "StampBeam Achat Unique vs Tampons Physiques & Abonnements",
+    feedbackLead: "Avis vérifiés transparents",
+    feedbackSub: "Notez la précision de votre export après essai (zéro avis fabriqué).",
+  },
+  es: {
+    dpi: "600 DPI + SVG Láser",
+    dpiSub: "Transparencia alpha real",
+    guarantee: "Garantía 7 días",
+    guaranteeSub: "Devolución 100 % garantizada",
+    zeroUpload: "0 bytes subidos",
+    zeroSub: "Motor Canvas local en navegador",
+    oneTime: "Pago único desde $19",
+    oneTimeSub: "15 sellos · Licencia comercial",
+    demoPill: "Demo en vivo (Sin registro)",
+    draftUnlock: "Borrador gratis → $19 limpio",
+    tryAbove: "Prueba el estudio arriba gratis o compra créditos permanentes:",
+    seePacks: "Ver paquetes desde $19",
+    whySwitch: "Por qué los equipos eligen pago único",
+    compareTitle: "StampBeam Pago Único vs Imprentas y Apps Mensuales",
+    feedbackLead: "Opiniones verificadas transparentes",
+    feedbackSub: "Valora tu exportación tras probar el estudio (cero reseñas falsas).",
+  },
+  it: {
+    dpi: "600 DPI + SVG Laser",
+    dpiSub: "Trasparenza alpha reale",
+    guarantee: "Garanzia 7 giorni",
+    guaranteeSub: "Rimborso 100 % garantito",
+    zeroUpload: "0 byte caricati",
+    zeroSub: "Motore HTML5 Canvas locale",
+    oneTime: "Una tantum da $19",
+    oneTimeSub: "15 timbri · Licenza commerciale",
+    demoPill: "Demo dal vivo (Senza account)",
+    draftUnlock: "Bozza gratis → $19 pulito",
+    tryAbove: "Prova lo studio qui sopra gratis oppure acquista crediti permanenti:",
+    seePacks: "Vedi pacchetti da $19",
+    whySwitch: "Perché i team scelgono l'acquisto una tantum",
+    compareTitle: "StampBeam Una Tantum vs Timbrifici & App in Abbonamento",
+    feedbackLead: "Feedback verificato trasparente",
+    feedbackSub: "Valuta la precisione del tuo export dopo la prova (zero recensioni finte).",
+  },
+  pl: {
+    dpi: "600 DPI + Laser SVG",
+    dpiSub: "Prawdziwa przezroczystość alpha",
+    guarantee: "Gwarancja 7 dni",
+    guaranteeSub: "100 % zwrotu środków",
+    zeroUpload: "0 bajtów wysyłki",
+    zeroSub: "Lokalny silnik Canvas w przeglądarce",
+    oneTime: "Jednorazowo od $19",
+    oneTimeSub: "15 pieczątek · Licencja komercyjna",
+    demoPill: "Demo na żywo (Bez rejestracji)",
+    draftUnlock: "Darmowy szkic → $19 bez znaku wodnego",
+    tryAbove: "Przetestuj generator powyżej za darmo lub kup stałe kredyty:",
+    seePacks: "Zobacz pakiety od $19",
+    whySwitch: "Dlaczego zespoły wybierają płatność jednorazową",
+    compareTitle: "StampBeam Płatność Jednorazowa vs Abonamenty",
+    feedbackLead: "Zweryfikowane opinie użytkowników",
+    feedbackSub: "Oceń jakość eksportu po teście (zero fałszywych opinii).",
+  },
+};
+
+export function SaasConversionShowcase({ locale = "en" }: { locale?: string } = {}) {
+  const t = SB_CRO_LOCALE[locale];
   const [ratingStats, setRatingStats] = useState<{ count: number; average: number; showBadge: boolean } | null>(null);
   const [selectedStar, setSelectedStar] = useState(0);
   const [comment, setComment] = useState("");
@@ -42,19 +156,19 @@ export function SaasConversionShowcase() {
       <div className="sb-trust-strip">
         <div className="sb-trust-item">
           <ShieldCheck size={15} color="#c42b23" aria-hidden="true" />
-          <span><strong>600 DPI + Laser SVG</strong> — True Alpha Transparency</span>
+          <span><strong>{t?.dpi || "600 DPI + Laser SVG"}</strong> — {t?.dpiSub || "True Alpha Transparency"}</span>
         </div>
         <div className="sb-trust-item">
           <ShieldCheck size={15} color="#c42b23" aria-hidden="true" />
-          <span><strong>7-Day Guarantee</strong> — 100% Money-Back Protection</span>
+          <span><strong>{t?.guarantee || "7-Day Guarantee"}</strong> — {t?.guaranteeSub || "100% Money-Back Protection"}</span>
         </div>
         <div className="sb-trust-item">
           <ShieldCheck size={15} color="#c42b23" aria-hidden="true" />
-          <span><strong>0 Bytes Uploaded</strong> — Local HTML5 Canvas Engine</span>
+          <span><strong>{t?.zeroUpload || "0 Bytes Uploaded"}</strong> — {t?.zeroSub || "Local HTML5 Canvas Engine"}</span>
         </div>
         <div className="sb-trust-item">
           <ShieldCheck size={15} color="#c42b23" aria-hidden="true" />
-          <span><strong>One-Time From $19</strong> — 15 Seals · Commercial Rights</span>
+          <span><strong>{t?.oneTime || "One-Time From $19"}</strong> — {t?.oneTimeSub || "15 Seals · Commercial Rights"}</span>
         </div>
       </div>
 
@@ -62,8 +176,8 @@ export function SaasConversionShowcase() {
         {/* Left: Real Recorded Looping Product Walkthrough */}
         <div className="sb-demo-card">
           <div className="sb-demo-head">
-            <span className="beh-live-pill"><Play size={11} aria-hidden="true" /> Live Product Demo (No Signup Needed)</span>
-            <span style={{ fontSize: 12, color: "#64748b", fontWeight: 600 }}>Free Draft → $19 Clean Unlock</span>
+            <span className="beh-live-pill"><Play size={11} aria-hidden="true" /> {t?.demoPill || "Live Product Demo (No Signup Needed)"}</span>
+            <span style={{ fontSize: 12, color: "#64748b", fontWeight: 600 }}>{t?.draftUnlock || "Free Draft → $19 Clean Unlock"}</span>
           </div>
           <figure className="beh-demo-video-frame" style={{ margin: "10px 0 12px" }}>
             <img
@@ -77,10 +191,10 @@ export function SaasConversionShowcase() {
           </figure>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
             <span style={{ fontSize: 12.5, color: "#475569", fontWeight: 600 }}>
-              Try the live workbench above free, or grab permanent one-time credits:
+              {t?.tryAbove || "Try the live workbench above free, or grab permanent one-time credits:"}
             </span>
             <Link href="/pricing" className="beh-inline-cta">
-              <span>See $19 One-Time Packs</span>
+              <span>{t?.seePacks || "See $19 One-Time Packs"}</span>
               <ArrowRight size={14} aria-hidden="true" />
             </Link>
           </div>
@@ -89,11 +203,11 @@ export function SaasConversionShowcase() {
         {/* Right: One-Time Buyout vs. Monthly Competitor Comparison */}
         <div className="sb-compare-card">
           <div className="sb-demo-head">
-            <span className="beh-save-pill">Why Teams Switch to One-Time</span>
+            <span className="beh-save-pill">{t?.whySwitch || "Why Teams Switch to One-Time"}</span>
             <span style={{ fontSize: 12, color: "#047857", fontWeight: 800 }}>Instant · No Shipping Wait</span>
           </div>
           <h3 style={{ margin: "8px 0 12px", fontSize: "1.12rem", fontWeight: 800 }}>
-            StampBeam One-Time Pack vs. Physical Shops & Monthly Apps
+            {t?.compareTitle || "StampBeam One-Time Pack vs. Physical Shops & Monthly Apps"}
           </h3>
           <div className="sb-compare-table">
             <div className="sb-compare-row sb-compare-header">

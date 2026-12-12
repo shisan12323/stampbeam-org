@@ -27,10 +27,8 @@ export interface InnerPersonaCase {
 }
 
 export interface InnerReviewItem {
-  author: string;
   role: string;
   context: string;
-  quote: string;
 }
 
 export interface StampRichInnerContent {
@@ -101,22 +99,16 @@ const CATEGORY_PROFILES: Record<
     ],
     reviews: [
       {
-        author: "Kenji T.",
         role: "Finance Lead, Shibuya SaaS Team",
         context: "Monthly PDF invoices & Kakuin",
-        quote: "Old hanko sites forced low-res GIFs with ugly white boxes. StampBeam gave us a clean 600 DPI transparent Kakuin in two minutes.",
       },
       {
-        author: "Haruka M.",
         role: "Independent Translator",
         context: "Vertical Mitome-in for PDF estimates",
-        quote: "The vertical Mincho spacing and subtle vermilion ink grain look indistinguishable from a fresh Shachihata press on our PDF contracts.",
       },
       {
-        author: "Daniel S.",
         role: "Supply Chain Coordinator",
         context: "Vector SVG for local stamp engraver",
-        quote: "We used AI Smart Mode to build our bilingual branch seal, tweaked the outer border in Classic Mode, and sent the SVG straight to the print shop.",
       },
     ],
     boundaries: [
@@ -153,22 +145,16 @@ const CATEGORY_PROFILES: Record<
     ],
     reviews: [
       {
-        author: "Lukas W.",
         role: "Operations Director, Berlin GmbH",
         context: "Firmenstempel with USt-IdNr",
-        quote: "Every legacy German stamp builder felt stuck in 2008. Here we pasted our GmbH details, switched to Classic Mode to adjust kerning, and downloaded an engraving-ready SVG.",
       },
       {
-        author: "Camille D.",
         role: "Office Manager, Lyon",
         context: "Tampon Entreprise SIRET",
-        quote: "Transparent PNG output drops onto our PDF delivery notes cleanly without covering table borders. Saving the template to our cloud library makes address updates trivial.",
       },
       {
-        author: "Rachel H.",
         role: "Paralegal, Austin TX",
         context: "LLC Circular Corporate Seal",
-        quote: "Having both AI Smart Mode for quick drafts and Classic Manual Mode for exact ring geometry is the cleanest workflow our legal desk has used.",
       },
     ],
     boundaries: [
@@ -205,22 +191,16 @@ const CATEGORY_PROFILES: Record<
     ],
     reviews: [
       {
-        author: "Marcus B.",
         role: "AP Controller, Manufacturing",
         context: "PAID & RECEIVED date stamps",
-        quote: "Updating the monospace date takes two seconds and the transparent PNG drops cleanly onto vendor PDFs in macOS PDF readers and Acrobat.",
       },
       {
-        author: "Sofia R.",
         role: "QA Lead, Food Packaging",
         context: "QC Passed inspection stamp",
-        quote: "We exported the vector SVG to engrave physical self-inking stamps for the packing line and kept the PNG for digital batch sheets.",
       },
       {
-        author: "Hannah K.",
         role: "Compliance Analyst",
         context: "CONFIDENTIAL contract stamp",
-        quote: "Clean alpha transparency means text beneath the stamp stays legible even when printed in grayscale.",
       },
     ],
     boundaries: [
@@ -257,22 +237,16 @@ const CATEGORY_PROFILES: Record<
     ],
     reviews: [
       {
-        author: "David L., PE",
         role: "Civil Engineering Consultant",
         context: "CAD & Bluebeam vector seal",
-        quote: "Bluebeam and Acrobat handle the exported SVG cleanly with zero fuzzy pixels on 24x36 construction sheets.",
       },
       {
-        author: "Dr. Elena P.",
         role: "Outpatient Clinic Director",
         context: "Physician clinic stamp",
-        quote: "Having a dedicated preset for medical registration lines saved us from fighting generic design software.",
       },
       {
-        author: "Thomas G.",
         role: "Solicitor, Manchester",
         context: "Certified copy legal stamp",
-        quote: "Simple, fast, and runs locally in the browser so client names never get sent to unknown design servers.",
       },
     ],
     boundaries: [
@@ -309,22 +283,16 @@ const CATEGORY_PROFILES: Record<
     ],
     reviews: [
       {
-        author: "Claire V.",
         role: "Founder, Roastery & Cafe",
         context: "Kraft bag & loyalty stamp",
-        quote: "Uploading our tiny bean icon into the center of a distressed circular stamp worked on the first try. Our local engraver accepted the SVG immediately.",
       },
       {
-        author: "Owen M.",
         role: "Rare Book Collector",
         context: "Ex Libris library seal",
-        quote: "The editorial serif spacing and star border look like a nineteenth-century press plate rather than a cheap clip-art generator.",
       },
       {
-        author: "Mei L.",
         role: "Stationery Studio",
         context: "Wedding monogram SVG",
-        quote: "Being able to flip between AI layout suggestions and manual rotation/distress sliders cuts our proofing cycle in half.",
       },
     ],
     boundaries: [
@@ -361,22 +329,16 @@ const CATEGORY_PROFILES: Record<
     ],
     reviews: [
       {
-        author: "Martin K.",
         role: "Prepress Operator, Munich",
         context: "SVG output for CO2 rubber laser",
-        quote: "Clean vector paths without messy auto-trace nodes. Cuts straight on our Trodat laser bed.",
       },
       {
-        author: "Priya N.",
         role: "People Operations Lead",
         context: "600 DPI transparent PNG for Word/PDF",
-        quote: "Finally a stamp maker where transparency actually works cleanly over colored table headers in PDF contracts.",
       },
       {
-        author: "Alex C.",
         role: "Brand Designer",
         context: "Distressed vintage ink texture",
-        quote: "The procedural ink-grain slider gives authentic rubber-pad character without making the underlying text unreadable.",
       },
     ],
     boundaries: [

@@ -121,3 +121,66 @@ export function PricingClient() {
     </div>
   );
 }
+
+export function DirectCheckoutButton({
+  packId,
+  priceUsd,
+  label,
+  primary = true,
+}: {
+  packId: string;
+  priceUsd: number;
+  label: string;
+  primary?: boolean;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+
+  const handleClick = async () => {
+    setBusy(true);
+    setErr(null);
+    trackFunnelEvent("begin_checkout", { pack_id: packId, value: priceUsd, currency: "USD" });
+    try {
+      const meRes = await fetch("/api/auth/me");
+      const meData = (await meRes.json().catch(() => ({}))) as { user?: { id: string } | null };
+      if (!meData.user) {
+        const guestRes = await fetch("/api/auth/guest", { method: "POST" });
+        if (guestRes.ok) window.dispatchEvent(new Event("sb-auth-updated"));
+      }
+      const resp = await fetch("/api/credits/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          packId,
+          returnTo: window.location.pathname || "/pricing",
+          attribution: getAttribution(),
+        }),
+      });
+      const data = (await resp.json().catch(() => ({}))) as { checkoutUrl?: string; error?: string };
+      if (!resp.ok || !data.checkoutUrl) {
+        setErr(data.error || "Unable to open checkout right now.");
+        return;
+      }
+      window.location.href = data.checkoutUrl;
+    } catch {
+      setErr("Network error while starting checkout.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div style={{ marginTop: "auto", width: "100%" }}>
+      <button
+        type="button"
+        className={`sb-btn ${primary ? "sb-btn-primary" : "sb-btn-secondary"}`}
+        style={{ width: "100%", textAlign: "center" }}
+        disabled={busy}
+        onClick={() => void handleClick()}
+      >
+        <span>{busy ? "Starting Checkout..." : label}</span>
+      </button>
+      {err && <div style={{ fontSize: 12, color: "#b91c1c", marginTop: 6 }}>{err}</div>}
+    </div>
+  );
+}
